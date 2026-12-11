@@ -615,7 +615,7 @@ public class NameTags extends BaseModule
                  }
                  char fix = 'r';
                  for (int i = ep.getName().indexOf(friend.getName()); i > 0; --i) {
-                     if (ep.getName().charAt(i) == 'ยง') {
+                     if (ep.getName().charAt(i) == 'ง') {
                          fix = ep.getName().charAt(i + 1);
                          break;
                      }

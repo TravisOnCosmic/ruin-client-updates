@@ -34,19 +34,25 @@ public class Waypoints extends BaseModule {
 
     @EventImpl
     public void onRender(RenderEvent.RenderWorldEvent event) {
-    	// System.out.println("Waypoints rendering");
-    	  for (WayPoint wp : WaypointManager.getWaypoints()) {
-
-    	        double x = wp.getX() - mc.getRenderManager().renderPosX;
-    	        double y = -mc.getRenderManager().renderPosY;
-    	        double z = wp.getZ() - mc.getRenderManager().renderPosZ;
-
-    	        drawBeacon(x, y, z);
-
-    	        drawWaypointTag(wp, x, wp.getY() - mc.getRenderManager().renderPosY, z);
-    	    }
+	if (mc.thePlayer == null || mc.theWorld == null) return;
+	for (WayPoint wp : WaypointManager.getWaypoints()) {
+		double x = wp.getX() - mc.getRenderManager().renderPosX;
+		double y = wp.getY() - mc.getRenderManager().renderPosY;
+		double z = wp.getZ() - mc.getRenderManager().renderPosZ;
+		// Keep distant markers within the view range without changing the
+		// distance displayed on the label.
+		double cameraDistance = Math.sqrt(x * x + y * y + z * z);
+		if (cameraDistance > 96d) {
+			double ratio = 96d / cameraDistance;
+			x *= ratio;
+			y *= ratio;
+			z *= ratio;
+		}
+		drawBeacon(x, y, z);
+		drawWaypointTag(wp, x, y, z, Math.min(cameraDistance, 96d));
+	}
     	}
-    /** Subtle twin-layer waypoint beacon, visible through terrain as before. */
+    /** Short beacon at the marker, visible through terrain. */
     private void drawBeacon(final double x, final double y, final double z) {
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT | GL11.GL_COLOR_BUFFER_BIT
                 | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT);
@@ -66,14 +72,14 @@ public class Waypoints extends BaseModule {
         GL11.glLineWidth(6f);
         GL11.glColor4f(r, g, b, .17f);
         GL11.glBegin(GL11.GL_LINES);
-        GL11.glVertex3d(x, y, z);
-        GL11.glVertex3d(x, y + 256d, z);
+        GL11.glVertex3d(x, y - 2d, z);
+        GL11.glVertex3d(x, y + 9d, z);
         GL11.glEnd();
         GL11.glLineWidth(1.5f);
         GL11.glColor4f(r, g, b, .86f);
         GL11.glBegin(GL11.GL_LINES);
-        GL11.glVertex3d(x, y, z);
-        GL11.glVertex3d(x, y + 256d, z);
+        GL11.glVertex3d(x, y - 2d, z);
+        GL11.glVertex3d(x, y + 9d, z);
         GL11.glEnd();
         } finally {
             GL11.glPopMatrix();
@@ -117,7 +123,8 @@ public class Waypoints extends BaseModule {
     }
     
     /** Two-line name/distance pill that faces the camera and uses the chosen theme. */
-    private void drawWaypointTag(final WayPoint wp, final double x, final double y, final double z) {
+    private void drawWaypointTag(final WayPoint wp, final double x, final double y,
+                                 final double z, final double markerDistance) {
         if (mc.thePlayer == null) return;
         final double dx = mc.thePlayer.posX - wp.getX();
         final double dy = mc.thePlayer.posY - wp.getY();
@@ -127,7 +134,8 @@ public class Waypoints extends BaseModule {
         final String meters = (int)distance + "m away";
         final float labelWidth = Math.max(mc.fontRendererObj.getStringWidth(name),
                 mc.fontRendererObj.getStringWidth(meters)) + 24f;
-        final float scale = Math.min(.13f, Math.max(.027f, .023f + distance * .00027f));
+        final float scale = (float)Math.min(.24d,
+                Math.max(.03d, .025d + markerDistance * .0022d));
 
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
                 | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT);

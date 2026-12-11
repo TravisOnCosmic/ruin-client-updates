@@ -58,7 +58,6 @@ public final class CosmicPingOverlay {
             y *= fraction;
             z *= fraction;
         }
-        double beamHeight = directional ? 24d : 128d;
         float red = ping.allies ? 1f : 1f;
         float green = ping.allies ? 0.12f : 1f;
         float blue = ping.allies ? 0.12f : 1f;
@@ -77,14 +76,14 @@ public final class CosmicPingOverlay {
         GL11.glLineWidth(3.8f);
         GL11.glColor4f(red, green, blue, .30f);
         GL11.glBegin(GL11.GL_LINES);
-        GL11.glVertex3d(x, y - 4, z);
-        GL11.glVertex3d(x, y + beamHeight, z);
+        GL11.glVertex3d(x, y - 2d, z);
+        GL11.glVertex3d(x, y + 9d, z);
         GL11.glEnd();
         GL11.glLineWidth(1.4f);
         GL11.glColor4f(red, green, blue, .95f);
         GL11.glBegin(GL11.GL_LINES);
-        GL11.glVertex3d(x, y - 4, z);
-        GL11.glVertex3d(x, y + beamHeight, z);
+        GL11.glVertex3d(x, y - 2d, z);
+        GL11.glVertex3d(x, y + 9d, z);
         GL11.glEnd();
 
         // Billboard is always legible even when the ping is behind terrain.
@@ -93,8 +92,8 @@ public final class CosmicPingOverlay {
         GlStateManager.translate(x, y + 2.8d, z);
         GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0f, 1f, 0f);
         GlStateManager.rotate(mc.getRenderManager().playerViewX, 1f, 0f, 0f);
-        float scale = (float) Math.min(.055d,
-                Math.max(.026d, .022d + Math.min(cameraDistance, markerRange) * .00032d));
+        float scale = (float) Math.min(.24d,
+                Math.max(.03d, .025d + Math.min(cameraDistance, markerRange) * .0022d));
         GlStateManager.scale(-scale, -scale, scale);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         String name = ping.sender + (ping.allies ? " [Allies]" : " [Faction]")
