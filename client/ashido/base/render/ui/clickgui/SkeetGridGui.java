@@ -1,0 +1,590 @@
+package client.ashido.base.render.ui.clickgui;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
+
+import client.ashido.base.module.BaseModule;
+import client.ashido.base.module.ModuleManager;
+import client.ashido.base.utilities.RuinFonts;
+import client.ashido.base.value.BaseValue;
+import client.ashido.base.value.types.ModeValue;
+import client.ashido.base.value.types.OptionValue;
+import client.ashido.base.value.types.SliderValue;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiScreen;
+
+/** GameSense inspired card layout with a fixed tray for modules without values. */
+public final class SkeetGridGui extends GuiScreen {
+    private static final float SCALE = .66f;
+    private static final float TEXT_SCALE = .9f;
+    private static final int SIDE = 74, GAP = 8;
+    private static final int BG = 0xFF101010, PANEL = 0xFF141414;
+    private static final int EDGE = 0xFF343434, WHITE = 0xFFE8E8E8;
+    private static final int GRAY = 0xFF888888, BLUE = 0xFF1FB4D9;
+    private static final int MODULE = 1, OPTION = 2, MODE = 3, SLIDER = 4, FONT = 5, CHOICE = 6;
+    private static final String[] SETTINGS = {
+            "Brightness", "AntiEffects", "Animations", "Waypoints", "Block Outlines", "Item Physics"
+    };
+    private static final BaseModule.Type[] ORDER = {
+            BaseModule.Type.COMBAT, BaseModule.Type.GHOST, BaseModule.Type.MOVEMENT,
+            BaseModule.Type.RENDER, BaseModule.Type.COSMIC, BaseModule.Type.EXPLOIT
+    };
+
+    private static final class Hit {
+        final int kind, x1, y1, x2, y2;
+        final BaseModule module;
+        final BaseValue value;
+        final String choice;
+        Hit(int kind, int x1, int y1, int x2, int y2, BaseModule module, BaseValue value, String choice) {
+            this.kind = kind; this.x1 = x1; this.y1 = y1; this.x2 = x2; this.y2 = y2;
+            this.module = module; this.value = value; this.choice = choice;
+        }
+        boolean contains(int x, int y) { return x >= x1 && x < x2 && y >= y1 && y < y2; }
+    }
+
+    private final List<BaseModule.Type> tabs = new ArrayList<BaseModule.Type>();
+    private final List<Hit> hits = new ArrayList<Hit>();
+    private BaseModule.Type tab;
+    private BaseModule binding;
+    private boolean settings, dragging, waitingForBind;
+    private int x, y, w, h, dx, dy, scroll, maxScroll, bareScroll, modeScroll, dropdownRows;
+    private Hit draggingSlider, modeBox;
+    private ModeValue openMode;
+
+    public SkeetGridGui() {
+        for (BaseModule.Type type : ORDER) {
+            for (BaseModule mod : ModuleManager.getModules()) {
+                if (mod.getType() == type || type == BaseModule.Type.EXPLOIT
+                        && mod.getType() == BaseModule.Type.PLAYER) {
+                    tabs.add(type);
+                    break;
+                }
+            }
+        }
+        if (!tabs.isEmpty()) tab = tabs.get(0);
+    }
+
+    @Override public void initGui() {
+        super.initGui();
+        w = Math.min(650, virtualWidth() - 16);
+        h = Math.min(640, virtualHeight() - 16);
+        if (x == 0 && y == 0) { x = (virtualWidth() - w) / 2; y = (virtualHeight() - h) / 2; }
+        clamp();
+        mc.mouseHelper.ungrabMouseCursor();
+    }
+    private void clamp() {
+        x = Math.max(0, Math.min(virtualWidth() - w, x));
+        y = Math.max(0, Math.min(virtualHeight() - h, y));
+    }
+    private int virtualWidth() { return (int)(width / SCALE); }
+    private int virtualHeight() { return (int)(height / SCALE); }
+    private int left() { return x + SIDE + 18; }
+    private int right() { return x + w - 17; }
+    private int tray() { return y + h - 78; }
+    private int top() { return y + 42; }
+    private int bottom() { return tray() - 10; }
+    private int columns() {
+        int area = right() - left();
+        return area >= 485 ? 3 : area >= 325 ? 2 : 1;
+    }
+    private int colWidth() { return (right() - left() - (columns() - 1) * GAP) / columns(); }
+    private int tabStep() { return Math.max(39, Math.min(55, (h - 102) / Math.max(1, tabs.size() + 1))); }
+    private int tabY(int index) { return y + 35 + index * tabStep(); }
+
+    private boolean isSettings(BaseModule mod) {
+        for (String name : SETTINGS) if (name.equalsIgnoreCase(mod.getName())) return true;
+        return false;
+    }
+    private List<BaseModule> modules() {
+        List<BaseModule> result = new ArrayList<BaseModule>();
+        if (settings) {
+            for (String name : SETTINGS) result.add(ModuleManager.getMod(name));
+        } else {
+            for (BaseModule mod : ModuleManager.getModules())
+                if ((mod.getType() == tab || tab == BaseModule.Type.EXPLOIT
+                        && mod.getType() == BaseModule.Type.PLAYER) && !isSettings(mod))
+                    result.add(mod);
+        }
+        return result;
+    }
+    private List<BaseValue> values(BaseModule mod) {
+        List<BaseValue> result = new ArrayList<BaseValue>();
+        for (BaseValue value : mod.getValues()) if (value.isVisible()) result.add(value);
+        return result;
+    }
+    private void text(String value, float x, float y, int color, float size) {
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x, y, 0f);
+        float fontScale = size * TEXT_SCALE / SCALE;
+        GL11.glScalef(fontScale, fontScale, 1f);
+        RuinFonts.ui().drawString(value, 0, 0, color, false);
+        GL11.glPopMatrix();
+    }
+    private int width(String value, float size) {
+        return Math.round(RuinFonts.ui().getStringWidth(value) * size * TEXT_SCALE / SCALE);
+    }
+    private String fit(String value, int pixels, float size) {
+        return RuinFonts.ui().trimStringToWidth(value,
+                Math.max(1, (int)(pixels * SCALE / (size * TEXT_SCALE))));
+    }
+    private void frame(int x1, int y1, int x2, int y2) {
+        Gui.drawRect(x1, y1, x2, y2, 0xFF050505);
+        Gui.drawRect(x1 + 1, y1 + 1, x2 - 1, y2 - 1, EDGE);
+        Gui.drawRect(x1 + 2, y1 + 2, x2 - 2, y2 - 2, PANEL);
+    }
+    private void check(int px, int py, boolean on, boolean hover) {
+        Gui.drawRect(px, py, px + 9, py + 9, 0xFF030303);
+        drawGradientRect(px + 1, py + 1, px + 8, py + 8,
+                hover ? 0xFF555555 : 0xFF464646, 0xFF292929);
+        if (on) drawGradientRect(px + 1, py + 1, px + 8, py + 8,
+                0xFF4CD2ED, 0xFF0985AE);
+    }
+    private void hit(int kind, int x1, int y1, int x2, int y2,
+            BaseModule mod, BaseValue value, String choice, boolean clip) {
+        if (clip) { y1 = Math.max(top(), y1); y2 = Math.min(bottom(), y2); }
+        if (x2 > x1 && y2 > y1)
+            hits.add(new Hit(kind, x1, y1, x2, y2, mod, value, choice));
+    }
+    private int cardHeight(List<BaseValue> vals) {
+        int n = 41;
+        for (int i = 0; i < vals.size(); i++) {
+            BaseValue value = vals.get(i);
+            if (value instanceof OptionValue) {
+                if (i + 1 < vals.size() && vals.get(i + 1) instanceof OptionValue) i++;
+                n += 18;
+            } else if (value instanceof SliderValue) n += 27;
+            else if (value instanceof ModeValue) n += 29;
+        }
+        return n;
+    }
+
+    private static void line(float x1, float y1, float x2, float y2, float stroke) {
+        GL11.glLineWidth(stroke);
+        GL11.glBegin(GL11.GL_LINES);
+        GL11.glVertex2f(x1, y1); GL11.glVertex2f(x2, y2);
+        GL11.glEnd();
+    }
+    private static void circle(float x, float y, float radius) {
+        GL11.glBegin(GL11.GL_TRIANGLE_FAN);
+        GL11.glVertex2f(x, y);
+        for (int i = 0; i <= 16; i++) {
+            double a = Math.PI * 2d * i / 16d;
+            GL11.glVertex2d(x + Math.cos(a) * radius, y + Math.sin(a) * radius);
+        }
+        GL11.glEnd();
+    }
+    private void icon(int index, int cx, int cy, int color) {
+        GL11.glPushMatrix();
+        GL11.glTranslatef(cx, cy, 0f);
+        GL11.glScalef(1.35f, 1.35f, 1f);
+        GL11.glTranslatef(-cx, -cy, 0f);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT | GL11.GL_COLOR_BUFFER_BIT);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glEnable(GL11.GL_LINE_SMOOTH);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glColor4f(((color >> 16) & 255) / 255f,
+                ((color >> 8) & 255) / 255f, (color & 255) / 255f, 1f);
+        BaseModule.Type type = index == tabs.size() ? null : tabs.get(index);
+        if (type == BaseModule.Type.COMBAT) {
+            GL11.glBegin(GL11.GL_POLYGON);
+            GL11.glVertex2f(cx - 13, cy - 13);
+            GL11.glVertex2f(cx - 10, cy - 12);
+            GL11.glVertex2f(cx - 5, cy - 3);
+            GL11.glVertex2f(cx + 5, cy + 3);
+            GL11.glVertex2f(cx + 8, cy + 6);
+            GL11.glVertex2f(cx + 5, cy + 9);
+            GL11.glVertex2f(cx + 1, cy + 6);
+            GL11.glVertex2f(cx - 9, cy - 1);
+            GL11.glEnd();
+            line(cx + 3, cy + 9, cx + 10, cy + 2, 3f);
+            line(cx + 7, cy + 9, cx + 12, cy + 13, 3f);
+        } else if (type == BaseModule.Type.GHOST) {
+            circle(cx, cy - 8, 5f);
+            GL11.glBegin(GL11.GL_TRIANGLES);
+            GL11.glVertex2f(cx - 12, cy + 11); GL11.glVertex2f(cx + 12, cy + 11);
+            GL11.glVertex2f(cx, cy - 2); GL11.glEnd();
+        } else if (type == BaseModule.Type.MOVEMENT) {
+            circle(cx + 3, cy - 11, 3.5f);
+            line(cx + 1, cy - 7, cx - 3, cy + 1, 4f);
+            line(cx - 3, cy + 1, cx - 11, cy + 8, 3f);
+            line(cx - 3, cy + 1, cx + 9, cy + 7, 3f);
+            line(cx, cy - 5, cx - 9, cy - 3, 3f);
+            line(cx, cy - 5, cx + 8, cy - 1, 3f);
+        } else if (type == BaseModule.Type.RENDER) {
+            for (int i = 0; i < 8; i++) {
+                double a = Math.PI * i / 4d;
+                line((float)(cx + Math.cos(a) * 7), (float)(cy + Math.sin(a) * 7),
+                        (float)(cx + Math.cos(a) * 13), (float)(cy + Math.sin(a) * 13), 3f);
+            }
+            GL11.glBegin(GL11.GL_LINE_LOOP);
+            for (int i = 0; i < 16; i++) {
+                double a = Math.PI * 2d * i / 16d;
+                GL11.glVertex2d(cx + Math.cos(a) * 7, cy + Math.sin(a) * 7);
+            }
+            GL11.glEnd();
+            circle(cx, cy, 2.5f);
+        } else if (type == BaseModule.Type.COSMIC) {
+            line(cx - 13, cy, cx - 5, cy, 2f); line(cx + 5, cy, cx + 13, cy, 2f);
+            line(cx, cy - 13, cx, cy - 5, 2f); line(cx, cy + 5, cx, cy + 13, 2f);
+            circle(cx, cy, 3f);
+        } else if (type == BaseModule.Type.EXPLOIT) {
+            line(cx - 10, cy - 10, cx - 10, cy + 10, 2f);
+            line(cx + 10, cy - 10, cx + 10, cy + 10, 2f);
+            line(cx - 10, cy - 10, cx - 5, cy - 10, 2f);
+            line(cx + 5, cy - 10, cx + 10, cy - 10, 2f);
+            line(cx - 10, cy + 10, cx - 5, cy + 10, 2f);
+            line(cx + 5, cy + 10, cx + 10, cy + 10, 2f);
+            line(cx - 5, cy, cx + 5, cy, 3f);
+            line(cx, cy - 5, cx, cy + 5, 3f);
+        } else {
+            GL11.glBegin(GL11.GL_POLYGON);
+            GL11.glVertex2f(cx - 12, cy + 11);
+            GL11.glVertex2f(cx - 7, cy + 12);
+            GL11.glVertex2f(cx + 9, cy - 5);
+            GL11.glVertex2f(cx + 5, cy - 9);
+            GL11.glEnd();
+            line(cx + 7, cy - 7, cx + 12, cy - 13, 4f);
+            line(cx - 11, cy + 11, cx - 14, cy + 13, 4f);
+        }
+        GL11.glPopAttrib();
+        GL11.glPopMatrix();
+    }
+    private void sidebar(int mx, int my) {
+        for (int i = 0; i <= tabs.size(); i++) {
+            int sy = tabY(i), sy2 = sy + tabStep() - 2;
+            boolean active = i == tabs.size() ? settings : !settings && tabs.get(i) == tab;
+            boolean hover = mx >= x + 5 && mx < x + SIDE && my >= sy && my < sy2;
+            if (active) {
+                Gui.drawRect(x + 6, sy, x + SIDE, sy2, 0xFF070707);
+                Gui.drawRect(x + SIDE - 1, sy, x + SIDE + 1, sy2, EDGE);
+                Gui.drawRect(x + SIDE - 3, sy + tabStep() / 2 - 5,
+                        x + SIDE - 1, sy + tabStep() / 2 + 5, BLUE);
+                GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT);
+                GL11.glDisable(GL11.GL_TEXTURE_2D);
+                GL11.glColor4f(31f / 255f, 180f / 255f, 217f / 255f, 1f);
+                GL11.glBegin(GL11.GL_TRIANGLES);
+                GL11.glVertex2f(x + SIDE - 1, sy + tabStep() / 2 - 5);
+                GL11.glVertex2f(x + SIDE + 5, sy + tabStep() / 2);
+                GL11.glVertex2f(x + SIDE - 1, sy + tabStep() / 2 + 5);
+                GL11.glEnd();
+                GL11.glPopAttrib();
+            } else if (hover) Gui.drawRect(x + 6, sy, x + SIDE, sy2, 0xFF1C1C1C);
+            icon(i, x + 36, sy + tabStep() / 2 - 1,
+                    active ? 0xFFBBBBBB : hover ? 0xFFAAAAAA : 0xFF747474);
+        }
+    }
+    private void shell(int mx, int my) {
+        Gui.drawRect(x - 5, y - 5, x + w + 5, y + h + 5, 0x95000000);
+        Gui.drawRect(x - 3, y - 3, x + w + 3, y + h + 3, 0xFF050505);
+        Gui.drawRect(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF4A4A4A);
+        Gui.drawRect(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF050505);
+        Gui.drawRect(x, y, x + w, y + h, BG);
+        for (int px = x + 5; px < x + w - 5; px += 3) {
+            float hue = (px - x) / (float)w;
+            Gui.drawRect(px, y + 4, Math.min(x + w - 5, px + 3), y + 6,
+                    java.awt.Color.HSBtoRGB((.54f + hue) % 1f, .75f, .9f));
+        }
+        Gui.drawRect(x + 5, y + 8, x + SIDE, y + h - 7, 0xFF0D0D0D);
+        Gui.drawRect(x + SIDE, y + 8, x + SIDE + 1, y + h - 7, EDGE);
+        sidebar(mx, my);
+    }
+
+    @Override public void drawScreen(int mx, int my, float partialTicks) {
+        drawDefaultBackground();
+        mx = (int)(mx / SCALE);
+        my = (int)(my / SCALE);
+        GL11.glPushMatrix();
+        GL11.glScalef(SCALE, SCALE, 1f);
+        if (dragging) {
+            if (Mouse.isButtonDown(0)) { x = mx - dx; y = my - dy; clamp(); }
+            else dragging = false;
+        }
+        if (draggingSlider != null) {
+            if (Mouse.isButtonDown(0)) setSlider(draggingSlider, mx);
+            else draggingSlider = null;
+        }
+        hits.clear();
+        modeBox = null;
+        shell(mx, my);
+        String heading = settings ? "Settings" : tab == BaseModule.Type.EXPLOIT ? "Misc"
+                : tab.name().substring(0, 1) + tab.name().substring(1).toLowerCase(Locale.ROOT);
+        text(heading, left() + 2, y + 19, WHITE, .72f);
+        if (settings) {
+            int fx = right() - 117, fy = y + 20;
+            check(fx, fy, RuinFonts.VANILLA.equals(RuinFonts.family), false);
+            text("Minecraft font", fx + 13, fy - 1, GRAY, .63f);
+            hit(FONT, fx - 2, fy - 2, right(), fy + 13, null, null, null, false);
+        }
+        List<BaseModule> plain = new ArrayList<BaseModule>();
+        List<BaseModule> cards = new ArrayList<BaseModule>();
+        for (BaseModule mod : modules()) {
+            if (values(mod).isEmpty()) plain.add(mod);
+            else cards.add(mod);
+        }
+        int[] heights = new int[columns()];
+        int[] cardCol = new int[cards.size()], cardTop = new int[cards.size()];
+        for (int i = 0; i < cards.size(); i++) {
+            int col = 0;
+            for (int j = 1; j < columns(); j++) if (heights[j] < heights[col]) col = j;
+            cardCol[i] = col; cardTop[i] = heights[col];
+            heights[col] += cardHeight(values(cards.get(i))) + 9;
+        }
+        int deepest = 0;
+        for (int height : heights) deepest = Math.max(deepest, height);
+        maxScroll = Math.max(0, deepest - 9 - (bottom() - top() - 16));
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
+        if (cards.isEmpty()) text("No module settings in this tab", left() + 8,
+                top() + 18, GRAY, .68f);
+        float pixelScaleX = mc.displayWidth * SCALE / Math.max(1f, width);
+        float pixelScaleY = mc.displayHeight * SCALE / Math.max(1f, height);
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(Math.round(left() * pixelScaleX),
+                Math.round(mc.displayHeight - bottom() * pixelScaleY),
+                Math.round((right() - left()) * pixelScaleX),
+                Math.round((bottom() - top()) * pixelScaleY));
+        for (int i = 0; i < cards.size(); i++) {
+            int cy = top() + 7 + cardTop[i] - scroll;
+            int ch = cardHeight(values(cards.get(i)));
+            if (cy + ch < top() || cy > bottom()) continue;
+            drawCard(cards.get(i), left() + cardCol[i] * (colWidth() + GAP),
+                    cy, colWidth(), mx, my);
+        }
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        drawTray(plain, mx, my);
+        drawDropdown(mx, my);
+        if (waitingForBind && binding != null)
+            text("Press a key for " + binding.getName(), left(), y + h - 9, BLUE, .61f);
+        GL11.glPopMatrix();
+    }
+
+    private void drawCard(BaseModule mod, int cx, int cy, int cw, int mx, int my) {
+        List<BaseValue> vals = values(mod);
+        frame(cx, cy, cx + cw, cy + cardHeight(vals));
+        String name = fit(mod.getName(), cw - 23, .69f);
+        Gui.drawRect(cx + 8, cy, cx + 14 + width(name, .69f), cy + 3, PANEL);
+        text(name, cx + 11, cy - 5, WHITE, .69f);
+        check(cx + 8, cy + 12, mod.isEnabled(),
+                mx >= cx + 6 && mx < cx + cw - 5 && my >= cy + 9 && my < cy + 29);
+        text("Enable", cx + 21, cy + 11, GRAY, .64f);
+        String bind = mod.getBind();
+        text(bind.isEmpty() ? "[-]" : "[" + fit(bind, 27, .55f) + "]",
+                cx + cw - 34, cy + 12, GRAY, .55f);
+        hit(MODULE, cx + 5, cy + 8, cx + cw - 5, cy + 29, mod, null, null, true);
+        int row = cy + 32;
+        for (int i = 0; i < vals.size(); i++) {
+            BaseValue val = vals.get(i);
+            if (val instanceof OptionValue) {
+                int half = (cw - 14) / 2;
+                drawOption((OptionValue)val, cx + 7, row, half, mx, my);
+                if (i + 1 < vals.size() && vals.get(i + 1) instanceof OptionValue)
+                    drawOption((OptionValue)vals.get(++i), cx + 7 + half, row,
+                            cw - 14 - half, mx, my);
+                row += 18;
+            } else if (val instanceof SliderValue) {
+                drawSlider((SliderValue)val, cx + 7, row, cw - 14);
+                row += 27;
+            } else if (val instanceof ModeValue) {
+                drawMode((ModeValue)val, cx + 7, row, cw - 14);
+                row += 29;
+            }
+        }
+    }
+    private void drawOption(OptionValue opt, int px, int py, int pw, int mx, int my) {
+        check(px, py + 3, opt.getValue(), mx >= px && mx < px + pw
+                && my >= py && my < py + 17);
+        text(fit(opt.getName(), pw - 13, .62f), px + 12, py + 2, WHITE, .62f);
+        hit(OPTION, px, py, px + pw, py + 17, null, opt, null, true);
+    }
+    private String amount(SliderValue slider) {
+        int decimal = Math.max(0, Math.min(3, new BigDecimal(
+                Float.toString(slider.getIncrement())).stripTrailingZeros().scale()));
+        return String.format(Locale.ROOT, "%1$." + decimal + "f", slider.getValue());
+    }
+    private void drawSlider(SliderValue slider, int px, int py, int pw) {
+        String display = amount(slider);
+        int track = Math.min(pw, 105);
+        text(fit(slider.getName(), track - width(display, .62f) - 7, .62f),
+                px, py, GRAY, .62f);
+        text(display, px + track - width(display, .62f), py, WHITE, .62f);
+        int bar = py + 17;
+        Gui.drawRect(px, bar, px + track, bar + 4, 0xFF050505);
+        drawGradientRect(px + 1, bar + 1, px + track - 1, bar + 3,
+                0xFF333333, 0xFF222222);
+        float range = Math.max(.001f, slider.getMaximum() - slider.getMinimum());
+        float part = Math.max(0f, Math.min(1f, (slider.getValue() - slider.getMinimum()) / range));
+        int end = px + 1 + Math.round((track - 2) * part);
+        if (end > px + 1) drawGradientRect(px + 1, bar + 1, end, bar + 3,
+                0xFF4EC9E8, 0xFF168BB1);
+        hit(SLIDER, px, bar - 4, px + track, bar + 8, null, slider, null, true);
+    }
+    private void drawMode(ModeValue mode, int px, int py, int pw) {
+        text(fit(mode.getName(), pw, .62f), px, py, GRAY, .62f);
+        int by = py + 13, bw = Math.min(pw, 112);
+        Gui.drawRect(px, by, px + bw, by + 15, 0xFF030303);
+        drawGradientRect(px + 1, by + 1, px + bw - 1, by + 14,
+                0xFF303030, 0xFF202020);
+        text(fit(mode.getMode(), bw - 20, .63f), px + 4, by + 3, WHITE, .63f);
+        text(openMode == mode ? "^" : "v", px + bw - 11, by + 2,
+                openMode == mode ? BLUE : GRAY, .64f);
+        hit(MODE, px, by, px + bw, by + 15, null, mode, null, true);
+        if (openMode == mode) modeBox = new Hit(MODE, px, by, px + bw, by + 15, null, mode, null);
+    }
+    private void drawTray(List<BaseModule> plain, int mx, int my) {
+        int px = left(), py = tray(), pr = right();
+        frame(px, py, pr, y + h - 11);
+        Gui.drawRect(px + 8, py, px + 78, py + 3, PANEL);
+        text("No Settings", px + 11, py - 5, WHITE, .69f);
+        int cols = Math.max(1, Math.min(4, (pr - px - 14) / 125));
+        bareScroll = Math.max(0, Math.min(bareScroll, Math.max(0, plain.size() - cols)));
+        if (plain.size() > cols) {
+            String page = (bareScroll + 1) + "-" + Math.min(plain.size(), bareScroll + cols)
+                    + " / " + plain.size();
+            text(page, pr - width(page, .58f) - 10, py - 5, GRAY, .58f);
+        }
+        int cell = (pr - px - 18) / cols;
+        for (int i = 0; i < cols && bareScroll + i < plain.size(); i++) {
+            BaseModule mod = plain.get(bareScroll + i);
+            int ax = px + 10 + cell * i;
+            text(fit(mod.getName(), cell - 10, .64f), ax, py + 14, WHITE, .64f);
+            check(ax, py + 31, mod.isEnabled(), mx >= ax && mx < ax + cell - 3
+                    && my >= py + 27 && my < py + 52);
+            text("Enable", ax + 12, py + 30, GRAY, .61f);
+            hit(MODULE, ax, py + 27, ax + cell - 3, py + 52, mod, null, null, false);
+        }
+    }
+    private void drawDropdown(int mx, int my) {
+        if (openMode == null || modeBox == null) return;
+        String[] choices = openMode.getModes();
+        if (choices == null || choices.length == 0) return;
+        int wanted = Math.min(6, choices.length);
+        int below = Math.max(0, (bottom() - modeBox.y2) / 15);
+        int above = Math.max(0, (modeBox.y1 - top()) / 15);
+        boolean down = below >= wanted || below >= above;
+        int rows = Math.max(1, Math.min(wanted, down ? below : above));
+        int py = down ? modeBox.y2 : modeBox.y1 - rows * 15;
+        dropdownRows = rows;
+        modeScroll = Math.max(0, Math.min(modeScroll, choices.length - dropdownRows));
+        Gui.drawRect(modeBox.x1 - 1, py - 1, modeBox.x2 + 1, py + rows * 15 + 1, 0xFF030303);
+        for (int i = 0; i < rows; i++) {
+            int ry = py + i * 15;
+            String choice = choices[i + modeScroll];
+            boolean active = choice.equals(openMode.getMode());
+            boolean hover = mx >= modeBox.x1 && mx < modeBox.x2 && my >= ry && my < ry + 15;
+            Gui.drawRect(modeBox.x1, ry, modeBox.x2, ry + 15,
+                    hover ? 0xFF353535 : 0xFF202020);
+            if (active) Gui.drawRect(modeBox.x1, ry, modeBox.x1 + 2, ry + 15, BLUE);
+            text(fit(choice, modeBox.x2 - modeBox.x1 - 9, .63f),
+                    modeBox.x1 + 5, ry + 3, active ? BLUE : WHITE, .63f);
+            hit(CHOICE, modeBox.x1, ry, modeBox.x2, ry + 15,
+                    null, openMode, choice, false);
+        }
+    }
+    private void setSlider(Hit hit, int mx) {
+        SliderValue slider = (SliderValue)hit.value;
+        float part = Math.max(0f, Math.min(1f,
+                (mx - hit.x1) / (float)Math.max(1, hit.x2 - hit.x1)));
+        float min = slider.getMinimum(), value = min + part * (slider.getMaximum() - min);
+        if (slider.getIncrement() > 0f)
+            value = min + Math.round((value - min) / slider.getIncrement()) * slider.getIncrement();
+        slider.setValue(Math.max(min, Math.min(slider.getMaximum(), value)));
+    }
+
+    @Override protected void mouseClicked(int mx, int my, int button) throws IOException {
+        mx = (int)(mx / SCALE);
+        my = (int)(my / SCALE);
+        if (button == 0 && openMode != null) {
+            for (int i = hits.size() - 1; i >= 0; i--) {
+                Hit hit = hits.get(i);
+                if (hit.kind == CHOICE && hit.contains(mx, my)) {
+                    openMode.setMode(hit.choice); openMode = null; ModuleManager.save(); return;
+                }
+            }
+        }
+        if (button == 0 && mx >= x && mx < x + w && my >= y && my < y + 16) {
+            dragging = true; dx = mx - x; dy = my - y; openMode = null; return;
+        }
+        if (mx >= x + 5 && mx < x + SIDE + 1) {
+            for (int i = 0; i <= tabs.size(); i++) {
+                if (my >= tabY(i) && my < tabY(i) + tabStep() - 2) {
+                    settings = i == tabs.size();
+                    if (!settings) tab = tabs.get(i);
+                    scroll = bareScroll = modeScroll = 0;
+                    openMode = null; waitingForBind = false; return;
+                }
+            }
+        }
+        for (int i = hits.size() - 1; i >= 0; i--) {
+            Hit hit = hits.get(i);
+            if (!hit.contains(mx, my)) continue;
+            if (hit.kind == MODULE) {
+                if (button == 2) { binding = hit.module; waitingForBind = true; }
+                else if (button == 0 || button == 1) { hit.module.toggle(); ModuleManager.save(); }
+                openMode = null; return;
+            }
+            if (button != 0) continue;
+            if (hit.kind == FONT) {
+                RuinFonts.family = RuinFonts.VANILLA.equals(RuinFonts.family)
+                        ? "Arial" : RuinFonts.VANILLA;
+                RuinFonts.changed(); return;
+            }
+            if (hit.kind == OPTION) {
+                OptionValue opt = (OptionValue)hit.value;
+                opt.setValue(!opt.getValue()); ModuleManager.save(); openMode = null; return;
+            }
+            if (hit.kind == MODE) {
+                ModeValue mode = (ModeValue)hit.value;
+                openMode = openMode == mode ? null : mode;
+                modeScroll = 0; return;
+            }
+            if (hit.kind == SLIDER) {
+                draggingSlider = hit; setSlider(hit, mx); openMode = null; return;
+            }
+        }
+        openMode = null;
+    }
+    @Override public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel == 0) return;
+        int mx = (int)((Mouse.getEventX() * width / (float)mc.displayWidth) / SCALE);
+        int my = (int)((height - Mouse.getEventY() * height / (float)mc.displayHeight - 1) / SCALE);
+        int move = wheel > 0 ? -1 : 1;
+        if (openMode != null && modeBox != null) {
+            modeScroll = Math.max(0, Math.min(modeScroll + move,
+                    Math.max(0, openMode.getModes().length - dropdownRows)));
+        } else if (mx >= left() && mx < right() && my >= tray() && my < y + h - 11) {
+            int count = 0;
+            for (BaseModule mod : modules()) if (values(mod).isEmpty()) count++;
+            int cols = Math.max(1, Math.min(4, (right() - left() - 14) / 125));
+            bareScroll = Math.max(0, Math.min(bareScroll + move, Math.max(0, count - cols)));
+        } else if (mx >= left() && mx < right() && my >= top() && my < bottom()) {
+            scroll = Math.max(0, Math.min(maxScroll, scroll + move * 34));
+            openMode = null;
+        }
+    }
+    @Override protected void keyTyped(char ch, int key) throws IOException {
+        if (openMode != null && key == Keyboard.KEY_ESCAPE) { openMode = null; return; }
+        if (waitingForBind && binding != null) {
+            if (key == Keyboard.KEY_BACK || key == Keyboard.KEY_DELETE) binding.setBind("");
+            else if (key != Keyboard.KEY_ESCAPE && key != Keyboard.KEY_NONE)
+                binding.setBind(Keyboard.getKeyName(key));
+            waitingForBind = false; ModuleManager.save(); return;
+        }
+        super.keyTyped(ch, key);
+    }
+    @Override public void onGuiClosed() {
+        BaseModule gui = ModuleManager.getMod("GUI");
+        if (gui.isEnabled()) gui.setEnabled(false);
+        ModuleManager.save();
+        Mouse.setGrabbed(true);
+    }
+    @Override public boolean doesGuiPauseGame() { return false; }
+}
