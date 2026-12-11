@@ -185,7 +185,8 @@ public final class SkeetGridGui extends GuiScreen {
         GL11.glTranslatef(cx, cy, 0f);
         GL11.glScalef(1.35f, 1.35f, 1f);
         GL11.glTranslatef(-cx, -cy, 0f);
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT | GL11.GL_COLOR_BUFFER_BIT);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT |
+                GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glEnable(GL11.GL_LINE_SMOOTH);
@@ -267,7 +268,8 @@ public final class SkeetGridGui extends GuiScreen {
                 Gui.drawRect(x + SIDE - 1, sy, x + SIDE + 1, sy2, EDGE);
                 Gui.drawRect(x + SIDE - 3, sy + tabStep() / 2 - 5,
                         x + SIDE - 1, sy + tabStep() / 2 + 5, BLUE);
-                GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT);
+                GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT |
+                        GL11.GL_CURRENT_BIT);
                 GL11.glDisable(GL11.GL_TEXTURE_2D);
                 GL11.glColor4f(31f / 255f, 180f / 255f, 217f / 255f, 1f);
                 GL11.glBegin(GL11.GL_TRIANGLES);
@@ -302,6 +304,7 @@ public final class SkeetGridGui extends GuiScreen {
         mx = (int)(mx / SCALE);
         my = (int)(my / SCALE);
         GL11.glPushMatrix();
+        try {
         GL11.glScalef(SCALE, SCALE, 1f);
         if (dragging) {
             if (Mouse.isButtonDown(0)) { x = mx - dx; y = my - dy; clamp(); }
@@ -345,24 +348,30 @@ public final class SkeetGridGui extends GuiScreen {
                 top() + 18, GRAY, .68f);
         float pixelScaleX = mc.displayWidth * SCALE / Math.max(1f, width);
         float pixelScaleY = mc.displayHeight * SCALE / Math.max(1f, height);
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(Math.round(left() * pixelScaleX),
-                Math.round(mc.displayHeight - bottom() * pixelScaleY),
-                Math.round((right() - left()) * pixelScaleX),
-                Math.round((bottom() - top()) * pixelScaleY));
-        for (int i = 0; i < cards.size(); i++) {
-            int cy = top() + 7 + cardTop[i] - scroll;
-            int ch = cardHeight(values(cards.get(i)));
-            if (cy + ch < top() || cy > bottom()) continue;
-            drawCard(cards.get(i), left() + cardCol[i] * (colWidth() + GAP),
-                    cy, colWidth(), mx, my);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_SCISSOR_BIT);
+        try {
+            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+            GL11.glScissor(Math.round(left() * pixelScaleX),
+                    Math.round(mc.displayHeight - bottom() * pixelScaleY),
+                    Math.round((right() - left()) * pixelScaleX),
+                    Math.round((bottom() - top()) * pixelScaleY));
+            for (int i = 0; i < cards.size(); i++) {
+                int cy = top() + 7 + cardTop[i] - scroll;
+                int ch = cardHeight(values(cards.get(i)));
+                if (cy + ch < top() || cy > bottom()) continue;
+                drawCard(cards.get(i), left() + cardCol[i] * (colWidth() + GAP),
+                        cy, colWidth(), mx, my);
+            }
+        } finally {
+            GL11.glPopAttrib();
         }
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
         drawTray(plain, mx, my);
         drawDropdown(mx, my);
         if (waitingForBind && binding != null)
             text("Press a key for " + binding.getName(), left(), y + h - 9, BLUE, .61f);
-        GL11.glPopMatrix();
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 
     private void drawCard(BaseModule mod, int cx, int cy, int cw, int mx, int my) {

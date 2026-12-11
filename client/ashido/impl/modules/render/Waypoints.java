@@ -48,8 +48,10 @@ public class Waypoints extends BaseModule {
     	}
     /** Subtle twin-layer waypoint beacon, visible through terrain as before. */
     private void drawBeacon(final double x, final double y, final double z) {
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT);
         GL11.glPushMatrix();
+        try {
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         GL11.glDisable(GL11.GL_LIGHTING);
@@ -73,9 +75,11 @@ public class Waypoints extends BaseModule {
         GL11.glVertex3d(x, y, z);
         GL11.glVertex3d(x, y + 256d, z);
         GL11.glEnd();
-        GL11.glPopMatrix();
-        GL11.glPopAttrib();
-        GlStateManager.color(1f, 1f, 1f, 1f);
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+            GlStateManager.color(1f, 1f, 1f, 1f);
+        }
     }
 
     private ChatLine lastReadChatLine;
@@ -125,8 +129,10 @@ public class Waypoints extends BaseModule {
                 mc.fontRendererObj.getStringWidth(meters)) + 24f;
         final float scale = Math.min(.13f, Math.max(.027f, .023f + distance * .00027f));
 
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT);
         GlStateManager.pushMatrix();
+        try {
         GlStateManager.translate(x, y + 3.0d, z);
         GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0f, 1f, 0f);
         GlStateManager.rotate(mc.getRenderManager().playerViewX, 1f, 0f, 0f);
@@ -146,8 +152,10 @@ public class Waypoints extends BaseModule {
                 -mc.fontRendererObj.getStringWidth(name) / 2f, 0f, 0xFFF7F1FF);
         mc.fontRendererObj.drawStringWithShadow(meters,
                 -mc.fontRendererObj.getStringWidth(meters) / 2f, 12f, 0xFFC6A8F3);
-        GlStateManager.popMatrix();
-        GL11.glPopAttrib();
-        GlStateManager.color(1f, 1f, 1f, 1f);
+        } finally {
+            GlStateManager.popMatrix();
+            GL11.glPopAttrib();
+            GlStateManager.color(1f, 1f, 1f, 1f);
+        }
     }
 }

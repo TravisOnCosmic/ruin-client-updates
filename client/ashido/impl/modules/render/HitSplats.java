@@ -88,7 +88,9 @@ public final class HitSplats extends BaseModule {
                 double dx = x - camera.posX, dy = y - camera.posY, dz = z - camera.posZ;
                 double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 if (distance > range.getValue()) continue;
-                float size = (float) (0.02D * scale.getValue()
+                // The distance option may enlarge combat text, but must never
+                // turn a distant hit into a screen-sized textured glyph quad.
+                float size = (float) Math.min(0.08D, 0.02D * scale.getValue()
                         * (distanceScale.getValue() ? 1.0D + distance * 0.2D : 1.0D));
                 GlStateManager.pushMatrix();
                 try {

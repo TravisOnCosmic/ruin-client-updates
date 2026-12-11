@@ -81,8 +81,10 @@ public class NameTags extends BaseModule
 			float hearts = bat.getHealth() / 2.0F;
 			String color = hearts < 3.0F ? "\u00a7c" : hearts < 5.0F ? "\u00a76" : "\u00a72";
 			String label = name + " " + color + new DecimalFormat("#.#").format(hearts);
-			float scale = (float) ((tagScale.getValue() / 20.0F
-					+ mc.thePlayer.getDistanceSqToEntity(bat) / 10000.0D) * 0.75D);
+			float distance = mc.thePlayer.getDistanceToEntity(bat);
+			if (distance > 128.0F) return;
+			float scale = Math.min(0.09F, Math.max(0.035F,
+					tagScale.getValue() * 0.033F + distance * 0.0004F));
 			GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
 			GlStateManager.pushMatrix();
 			try {
@@ -148,8 +150,8 @@ public class NameTags extends BaseModule
 	        final int spacing = 20;
 	        final int spacingT = 21;
 	        GlStateManager.pushMatrix();
+	        try {
 	        GlStateManager.depthMask(true);
-	        GlStateManager.clear(256);
 	        RenderHelper.enableGUIStandardItemLighting();
 	        mc.getRenderItem().zLevel = -100.0f;
 	        GlStateManager.disableLighting();
@@ -204,19 +206,19 @@ public class NameTags extends BaseModule
 	                final double onePercent = max / 100;
 	                final double currentPercent = onePercent * current;
 	                if (current >= onePercent * 85.0) {
-	                    healthColor = "ง2";
+	                    healthColor = "ยง2";
 	                }
 	                if (current <= onePercent * 85.0) {
-	                    healthColor = "งa";
+	                    healthColor = "ยงa";
 	                }
 	                if (current <= onePercent * 50.0) {
-	                    healthColor = "ง6";
+	                    healthColor = "ยง6";
 	                }
 	                if (current <= onePercent * 25.0) {
-	                    healthColor = "งc";
+	                    healthColor = "ยงc";
 	                }
 	                if (current <= onePercent * 5.0) {
-	                    healthColor = "ง4";
+	                    healthColor = "ยง4";
 	                }
 	                s = String.valueOf(healthColor) + String.valueOf(helmet.getMaxDamage() - helmet.getItemDamage());
 	                GL11.glPushMatrix();
@@ -262,19 +264,19 @@ public class NameTags extends BaseModule
 	            final double onePercent = max / 100;
 	            final double currentPercent = onePercent * current;
 	            if (current >= onePercent * 85.0) {
-	                healthColor = "ง2";
+	                healthColor = "ยง2";
 	            }
 	            if (current <= onePercent * 85.0) {
-	                healthColor = "งa";
+	                healthColor = "ยงa";
 	            }
 	            if (current <= onePercent * 50.0) {
-	                healthColor = "ง6";
+	                healthColor = "ยง6";
 	            }
 	            if (current <= onePercent * 25.0) {
-	                healthColor = "งc";
+	                healthColor = "ยงc";
 	            }
 	            if (current <= onePercent * 5.0) {
-	                healthColor = "ง4";
+	                healthColor = "ยง4";
 	            }
 	            s = String.valueOf(healthColor) + String.valueOf(chest.getMaxDamage() - chest.getItemDamage());
 	            GL11.glPushMatrix();
@@ -319,19 +321,19 @@ public class NameTags extends BaseModule
 	            final double onePercent = max / 100;
 	            final double currentPercent = onePercent * current;
 	            if (current >= onePercent * 85.0) {
-	                healthColor = "ง2";
+	                healthColor = "ยง2";
 	            }
 	            if (current <= onePercent * 85.0) {
-	                healthColor = "งa";
+	                healthColor = "ยงa";
 	            }
 	            if (current <= onePercent * 50.0) {
-	                healthColor = "ง6";
+	                healthColor = "ยง6";
 	            }
 	            if (current <= onePercent * 25.0) {
-	                healthColor = "งc";
+	                healthColor = "ยงc";
 	            }
 	            if (current <= onePercent * 5.0) {
-	                healthColor = "ง4";
+	                healthColor = "ยง4";
 	            }
 	            s = String.valueOf(healthColor) + String.valueOf(legs.getMaxDamage() - legs.getItemDamage());
 	            GL11.glPushMatrix();
@@ -386,19 +388,19 @@ public class NameTags extends BaseModule
 	            final double onePercent = max / 100;
 	            final double currentPercent = onePercent * current;
 	            if (current >= onePercent * 85.0) {
-	                healthColor = "ง2";
+	                healthColor = "ยง2";
 	            }
 	            if (current <= onePercent * 85.0) {
-	                healthColor = "งa";
+	                healthColor = "ยงa";
 	            }
 	            if (current <= onePercent * 50.0) {
-	                healthColor = "ง6";
+	                healthColor = "ยง6";
 	            }
 	            if (current <= onePercent * 25.0) {
-	                healthColor = "งc";
+	                healthColor = "ยงc";
 	            }
 	            if (current <= onePercent * 5.0) {
-	                healthColor = "ง4";
+	                healthColor = "ยง4";
 	            }
 	            s = String.valueOf(healthColor) + String.valueOf(boots.getMaxDamage() - boots.getItemDamage());
 	            GL11.glPushMatrix();
@@ -478,19 +480,19 @@ public class NameTags extends BaseModule
 	                final double onePercent = max / 100;
 	                final double currentPercent = onePercent * current;
 	                if (current >= onePercent * 85.0) {
-	                    healthColor = "ง2";
+	                    healthColor = "ยง2";
 	                }
 	                if (current <= onePercent * 85.0) {
-	                    healthColor = "งa";
+	                    healthColor = "ยงa";
 	                }
 	                if (current <= onePercent * 50.0) {
-	                    healthColor = "ง6";
+	                    healthColor = "ยง6";
 	                }
 	                if (current <= onePercent * 25.0) {
-	                    healthColor = "งc";
+	                    healthColor = "ยงc";
 	                }
 	                if (current <= onePercent * 5.0) {
-	                    healthColor = "ง4";
+	                    healthColor = "ยง4";
 	                }
 	                s = String.valueOf(healthColor) + String.valueOf(currentItem.getMaxDamage() - currentItem.getItemDamage());
 	                GL11.glPushMatrix();
@@ -499,12 +501,14 @@ public class NameTags extends BaseModule
 	                GL11.glPopMatrix();
 	            }
 	        }
-	        mc.getRenderItem().zLevel = 0.0f;
 	        GlStateManager.disableCull();
 	        GlStateManager.enableAlpha();
 	        GlStateManager.disableBlend();
 	        GlStateManager.disableLighting();
-	        GlStateManager.popMatrix();
+	        } finally {
+	            mc.getRenderItem().zLevel = 0.0f;
+	            GlStateManager.popMatrix();
+	        }
 	    }
 	    
 	    private void drawEnchantTag(final String text, final int x, final int y) {
@@ -558,25 +562,20 @@ public class NameTags extends BaseModule
 		EntityPlayer ep = (EntityPlayer)e;
 		if ((!(ep).isInvisible())) {
 	      String name = ep.getDisplayName().getFormattedText();
-	      float scale = (float)((double)(tagScale.getValue() / 20.0F) + mc.thePlayer.getDistanceSq(e.posX, e.posY, e.posZ) / 10000.0D);
+	      float distance = mc.thePlayer.getDistanceToEntity(e);
+	      float scale = Math.min(0.09F, Math.max(0.035F,
+	              tagScale.getValue() * 0.033F + distance * 0.0004F));
 	      if(mc.thePlayer.getDistance(e.posX, e.posY, e.posZ) <= 256.0D) {
+	         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
 	         GlStateManager.pushMatrix();
+	         try {
 	         GlStateManager.translate(posX, posY, posZ);
 	         GL11.glNormal3f(0.0F, 0.0F, 0.0F);
 	         GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0.0F, 1.0F, 0.0F);
 	         GlStateManager.rotate(mc.getRenderManager().playerViewX, 1.0F, 0.0F, 0.0F);
 	         GlStateManager.scale(-scale, -scale, scale);
-	         if(scale >= 0.3F) {
-	            scale = 0.3F;
-	         }
 	         if (box.getValue()) {
 	                GlStateManager.pushMatrix();
-	                final float boxScale = 0.05055904f;
-	                GlStateManager.translate(posX, posY, posZ);
-	                GL11.glNormal3f(0.0f, 0.0f, 0.0f);
-	                GlStateManager.rotate(-RenderManager.playerViewY, 0.0f, 1.0f, 0.0f);
-	                GlStateManager.rotate(RenderManager.playerViewX, 1.0f, 0.0f, 0.0f);
-	                GlStateManager.scale(-boxScale, -boxScale, boxScale);
 	                GL11.glScaled(0.5, 0.5, 0.5);
 	                GL11.glScaled(1.5, 1.5, 1.5);
 	                GL11.glDisable(2896);
@@ -607,8 +606,8 @@ public class NameTags extends BaseModule
 	         GL11.glEnable(3042);
 	         GL11.glBlendFunc(770, 771);
 	         GL11.glScaled(0.5D, 0.5D, 0.5D);
-	         DecimalFormat decimal = new DecimalFormat("#.#");
-	         float percent = Float.valueOf(decimal.format((double)(ep.getHealth() / 2.0F))).floatValue();
+	         float percent = ep.getHealth() / 2.0F;
+	         String hearts = new DecimalFormat("#.#").format(percent);
 
              for (final Friend friend : Targets.getFriends()) {
                  if (!ep.getName().toLowerCase().contains(friend.getName().toLowerCase())) {
@@ -616,33 +615,31 @@ public class NameTags extends BaseModule
                  }
                  char fix = 'r';
                  for (int i = ep.getName().indexOf(friend.getName()); i > 0; --i) {
-                     if (ep.getName().charAt(i) == 'ง') {
+                     if (ep.getName().charAt(i) == 'ยง') {
                          fix = ep.getName().charAt(i + 1);
                          break;
                      }
                  }
-                 name = ep.getName().replace(friend.getName(), "ง3" + friend.getAlias() + "ง" + fix);
+                 name = ep.getName().replace(friend.getName(), "ยง3" + friend.getAlias() + "ยง" + fix);
              }
 
-             if (percent > 6.0f) {
-                 this.healthColor = "ง2";
-             }
-             if (percent < 5.0f) {
-                 this.healthColor = "ง6";
-             }
-             if (percent < 3.0f) {
-                 this.healthColor = "งc";
-             }
+             this.healthColor = percent < 3.0f ? "ยงc" : percent < 5.0f ? "ยง6" : "ยง2";
 
 	        // Gui.drawRect(0 - mc.fontRendererObj.getStringWidth(String.valueOf(name) + " " + percent) / 2 - 2, -2, 0 + mc.fontRendererObj.getStringWidth(String.valueOf(name) + " " + percent) / 2 + 2, 10, -1441722095);
-	         GlStateManager.enableTexture2D();;
+	         GlStateManager.enableTexture2D();
 	         GlStateManager.depthMask(true);
-	         mc.fontRendererObj.drawString(String.valueOf(name) + " " + this.healthColor + percent, (float)(-mc.fontRendererObj.getStringWidth(String.valueOf(name) + " " + this.healthColor + percent) / 2), 0.0F, -1, true);
+	         String label = name + " " + this.healthColor + hearts;
+	         mc.fontRendererObj.drawString(label,
+	                 -mc.fontRendererObj.getStringWidth(label) / 2.0F, 0.0F, -1, true);
 	         GL11.glScaled(2.0D, 2.0D, 2.0D);
 	         GL11.glDisable(3042);
 	         GL11.glEnable(2929);
 	         GL11.glEnable(2896);
-	         GlStateManager.popMatrix();
+	         } finally {
+	             GlStateManager.popMatrix();
+	             GL11.glPopAttrib();
+	             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+	         }
 
 		}
 	}
@@ -650,14 +647,14 @@ public class NameTags extends BaseModule
 
 	private String getDistanceColor(final float distance) {
 		if (distance <= 10.0f) {
-			return "งc";
+			return "ยงc";
 		}
 		if (distance <= 40.0f) {
-			return "ง6";
+			return "ยง6";
 		}
 		if (distance > 40.0f) {
-			return "งa";
+			return "ยงa";
 		}
-		return "งf";
+		return "ยงf";
 	}
 }

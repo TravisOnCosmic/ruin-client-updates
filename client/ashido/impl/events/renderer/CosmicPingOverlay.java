@@ -64,8 +64,9 @@ public final class CosmicPingOverlay {
         float blue = ping.allies ? 0.12f : 1f;
 
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
-                | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_LINE_BIT);
+                | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_LINE_BIT | GL11.GL_CURRENT_BIT);
         GlStateManager.pushMatrix();
+        try {
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         GL11.glDisable(GL11.GL_LIGHTING);
@@ -88,6 +89,7 @@ public final class CosmicPingOverlay {
 
         // Billboard is always legible even when the ping is behind terrain.
         GlStateManager.pushMatrix();
+        try {
         GlStateManager.translate(x, y + 2.8d, z);
         GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0f, 1f, 0f);
         GlStateManager.rotate(mc.getRenderManager().playerViewX, 1f, 0f, 0f);
@@ -103,9 +105,13 @@ public final class CosmicPingOverlay {
                 -mc.fontRendererObj.getStringWidth(name) / 2f, 0f, color);
         mc.fontRendererObj.drawStringWithShadow(meters,
                 -mc.fontRendererObj.getStringWidth(meters) / 2f, 11f, 0xFFE0E0E0);
-        GlStateManager.popMatrix();
-        GlStateManager.popMatrix();
-        GL11.glPopAttrib();
-        GlStateManager.color(1f, 1f, 1f, 1f);
+        } finally {
+            GlStateManager.popMatrix();
+        }
+        } finally {
+            GlStateManager.popMatrix();
+            GL11.glPopAttrib();
+            GlStateManager.color(1f, 1f, 1f, 1f);
+        }
     }
 }

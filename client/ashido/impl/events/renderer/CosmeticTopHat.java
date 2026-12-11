@@ -24,24 +24,20 @@ public class CosmeticTopHat extends CosmeticBase {
 	@Override
 	public void render(AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTicks,
 			float ageInTicks, float headYaw, float headPitch, float scale) {
-//		if (HUD.tophat.getValue()) {
-				GlStateManager.pushMatrix();
-				playerRenderer.bindTexture(TEXTURE);
-
-				if (player.isSneaking()) {
-					GL11.glTranslated(0, 0.225D, 0);
-				}
-
-				if (CosmeticController.shouldRenderTopHat(player)) {
-				float[] color = CosmeticController.getTopHatColor(player);
-				GL11.glColor3d(color[0], color[1], color[2]);
-				modelTopHat.render(player, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch, scale);
-				GL11.glColor3f(1, 1, 1);
-				GlStateManager.popMatrix();
-
-//			}
+		if (!CosmeticController.shouldRenderTopHat(player)) return;
+		final int previousTexture = GlStateManager.getBoundTexture();
+		GlStateManager.pushMatrix();
+		try {
+			playerRenderer.bindTexture(TEXTURE);
+			if (player.isSneaking()) GlStateManager.translate(0, 0.225D, 0);
+			float[] color = CosmeticController.getTopHatColor(player);
+			GlStateManager.color(color[0], color[1], color[2], 1f);
+			modelTopHat.render(player, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch, scale);
+		} finally {
+			GlStateManager.color(1f, 1f, 1f, 1f);
+			GlStateManager.popMatrix();
+			GlStateManager.bindTexture(previousTexture);
 		}
-
 	}
 
 	private class ModelTopHat extends CosmeticModelBase {

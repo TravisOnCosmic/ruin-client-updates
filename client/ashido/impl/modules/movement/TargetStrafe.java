@@ -147,7 +147,9 @@ public class TargetStrafe extends BaseModule {
 	}
 
 	private void drawCircle(final Entity entity, final float partialTicks, final double rad) {
+		GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
 		GL11.glPushMatrix();
+		try {
 		GL11.glDisable(3553);
 		GLUtils.startSmooth();
 		GL11.glDisable(2929);
@@ -174,7 +176,10 @@ public class TargetStrafe extends BaseModule {
 		GL11.glEnable(2929);
 		GLUtils.endSmooth();
 		GL11.glEnable(3553);
-		GL11.glPopMatrix();
+		} finally {
+			GL11.glPopMatrix();
+			GL11.glPopAttrib();
+		}
 	}
 
 	public boolean canStrafe() {
