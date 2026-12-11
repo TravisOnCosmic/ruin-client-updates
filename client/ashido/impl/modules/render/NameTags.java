@@ -40,9 +40,9 @@ public class NameTags extends BaseModule
 	
     public static ModeValue mode = new ModeValue("Mode", new String[] {"Ruin", "Skeet"}, "Ruin");
     public static OptionValue armor = new OptionValue("Armor", true);
-    public static SliderValue tagScale = new SliderValue("Scale", 1, 1, 6, .1f);
+    public static SliderValue tagScale = new SliderValue("Scale", .1f, .1f, 6, .1f);
     public static OptionValue enchants = new OptionValue("Enchants", false);
-    public static OptionValue box = new OptionValue("Box", false);
+    public static OptionValue box = new OptionValue("Box", true);
     
 	public NameTags() {
 		setEnabled(true);
@@ -124,6 +124,11 @@ public class NameTags extends BaseModule
 							+ (entity.posZ - entity.lastTickPosZ) * mc.timer.renderPartialTicks);
 					GlStateManager.enableRescaleNormal();
 					if ("Skeet".equals(mode.getMode())) {
+						if (box.getValue()) {
+							drawSkeetBox(entity, posX - mc.getRenderManager().renderPosX,
+								posY - mc.getRenderManager().renderPosY,
+								posZ - mc.getRenderManager().renderPosZ);
+						}
 						drawSkeetTag(entity, posX - mc.getRenderManager().renderPosX,
 								posY - mc.getRenderManager().renderPosY + entity.height + 0.55D,
 								posZ - mc.getRenderManager().renderPosZ);
@@ -533,10 +538,21 @@ public class NameTags extends BaseModule
         float scale = Math.min(0.09F, Math.max(0.035F,
                 tagScale.getValue() * 0.033F + (float) distance * 0.0004F));
         int green = 0xFF95C021;
+        // Keep close billboards outside the camera's near plane.
+        double eyeY = mc.thePlayer.getEyeHeight();
+        double vx = x, vy = y - eyeY, vz = z;
+        double cameraDistance = Math.sqrt(vx * vx + vy * vy + vz * vz);
+        double drawX = x, drawY = y, drawZ = z;
+        if (cameraDistance > 0.001D && cameraDistance < 8.0D) {
+            double ratio = 8.0D / cameraDistance;
+            drawX = vx * ratio;
+            drawY = eyeY + vy * ratio;
+            drawZ = vz * ratio;
+        }
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         GlStateManager.pushMatrix();
         try {
-            GlStateManager.translate(x, y, z);
+            GlStateManager.translate(drawX, drawY, drawZ);
             GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(mc.getRenderManager().playerViewX, 1.0F, 0.0F, 0.0F);
             GlStateManager.scale(-scale, -scale, scale);
@@ -553,11 +569,56 @@ public class NameTags extends BaseModule
             Gui.drawRect(-half - 7, 13, -half - 7 + fill, 16, green);
             mc.fontRendererObj.drawStringWithShadow(text, -half, -1, 0xFFF3F3F3);
         } finally {
+            GlStateManager.enableDepth();
+            GlStateManager.depthMask(true);
             GlStateManager.popMatrix();
             GL11.glPopAttrib();
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
+
+    private void drawSkeetBox(final EntityPlayer entity, final double x,
+                              final double y, final double z) {
+        final double half = Math.max(0.3D, entity.width / 2.0D);
+        final double top = entity.height + 0.08D;
+        final int color = Targets.isFriend(entity.getName()) ? 0x4BE8D6 : 0x95C021;
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_DEPTH_BUFFER_BIT
+                | GL11.GL_LINE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT);
+        GL11.glPushMatrix();
+        try {
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthMask(false);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glLineWidth(1.5F);
+            GL11.glColor4f(((color >> 16) & 255) / 255F,
+                    ((color >> 8) & 255) / 255F, (color & 255) / 255F, 0.9F);
+            for (int side = 0; side < 2; side++) {
+                double level = y + (side == 0 ? 0D : top);
+                GL11.glBegin(GL11.GL_LINE_LOOP);
+                GL11.glVertex3d(x - half, level, z - half);
+                GL11.glVertex3d(x + half, level, z - half);
+                GL11.glVertex3d(x + half, level, z + half);
+                GL11.glVertex3d(x - half, level, z + half);
+                GL11.glEnd();
+            }
+            GL11.glBegin(GL11.GL_LINES);
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    GL11.glVertex3d(x + sx * half, y, z + sz * half);
+                    GL11.glVertex3d(x + sx * half, y + top, z + sz * half);
+                }
+            }
+            GL11.glEnd();
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+            GlStateManager.color(1F, 1F, 1F, 1F);
+        }
+    }
+
 	private void drawPlayer(final Entity e, final double posX, final double posY, final double posZ) {
 		EntityPlayer ep = (EntityPlayer)e;
 		if ((!(ep).isInvisible())) {
@@ -615,7 +676,7 @@ public class NameTags extends BaseModule
                  }
                  char fix = 'r';
                  for (int i = ep.getName().indexOf(friend.getName()); i > 0; --i) {
-                     if (ep.getName().charAt(i) == 'ง') {
+                     if (ep.getName().charAt(i) == 'ยง') {
                          fix = ep.getName().charAt(i + 1);
                          break;
                      }
