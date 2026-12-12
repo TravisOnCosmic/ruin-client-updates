@@ -70,7 +70,7 @@ public final class ModuleManager
 		moduleList.add(new Sprint());
 		moduleList.add(new WaterSpeed());
 		moduleList.add(new NoSlow());
-		//moduleList.add(new TargetStrafe(0));
+		moduleList.add(new TargetStrafe());
 		
 		/* Player */
 		moduleList.add(new Freecam());
