@@ -45,7 +45,7 @@ public class WaterSpeed extends BaseModule
 	@EventImpl
 	public void onUpdate(PlayerTickEvent e) {
 		if (e.isPre()) {
-			e.setPosY(e.getPosY() + 1E-5 + (mc.thePlayer.ticksExisted % 2 == 0 ? RandomUtils.nextDouble(1E-10, 1E-5) : -RandomUtils.nextDouble(1E-10, 1E-5)));
+			//e.setPosY(e.getPosY() + 1E-5 + (mc.thePlayer.ticksExisted % 2 == 0 ? RandomUtils.nextDouble(1E-10, 1E-5) : -RandomUtils.nextDouble(1E-10, 1E-5)));
 	        double xDist = mc.thePlayer.posX - mc.thePlayer.prevPosX;
             double zDist = mc.thePlayer.posZ - mc.thePlayer.prevPosZ;
             lastDist = Math.sqrt(xDist * xDist + zDist * zDist);
@@ -60,7 +60,7 @@ public class WaterSpeed extends BaseModule
 	
     @EventImpl
     public void moveEntity(MoveEvent event) {
-    	if (mc.thePlayer.isInWater())
+    	if (mc.thePlayer.isInWater() || mc.thePlayer.isInLava())
     	MoveUtils.setMoveSpeed(.6);
     }
 }

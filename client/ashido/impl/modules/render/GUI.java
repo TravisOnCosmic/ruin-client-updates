@@ -11,7 +11,7 @@ import client.ashido.impl.events.RenderEvent;
 
 public class GUI extends BaseModule 
 {
-	public static ModeValue mode = new ModeValue("Mode", new String[] { "Summer", "Luna", "Skeet" }, "Summer");
+	public static ModeValue mode = new ModeValue("Mode", new String[] { "Summer", "Luna", "Skeet" }, "Skeet");
 	public GUI() {
 		setType(Type.RENDER);
 		setBind("RSHIFT");

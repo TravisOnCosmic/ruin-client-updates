@@ -62,8 +62,9 @@ public class Speed extends BaseModule {
 	private float speedTimer = 1.3f;
 	private int timer;
 	private int groundTicks;
-	private static final int GROUND_HOLD_TICKS = 5;
+	private static final int GROUND_HOLD_TICKS = 2;
 	private static final double GROUND_MAX_MULTIPLIER = 1.55D;
+	private static final double GROUND_MAX_MULTIPLIER1 = 1.25D;
 	private int groundHoldTicks;
 	private boolean groundJumpPending;
 	private double groundAppliedMultiplier = 1.0D;
@@ -146,7 +147,11 @@ public class Speed extends BaseModule {
 			lastDist = Math.hypot(mc.thePlayer.posX - mc.thePlayer.prevPosX, mc.thePlayer.posZ - mc.thePlayer.prevPosZ);
 			if (mc.thePlayer.getFoodStats().getFoodLevel() > 6 && !mc.thePlayer.isSprinting())
 				mc.thePlayer.setSprinting(true);
-
+			if (!mode.getMode().equalsIgnoreCase("Test")) {
+				groundHoldTicks = 0;
+				groundJumpPending = false;
+				groundAppliedMultiplier = 1.0D;
+			}
 			if (!mode.getMode().equalsIgnoreCase("OnGround")) {
 				groundHoldTicks = 0;
 				groundJumpPending = false;
@@ -195,11 +200,24 @@ public class Speed extends BaseModule {
 				}
 				break;
 			case "Test":
-				// Maintain vanilla tick rate. Avoid timer spikes that trigger movement checks.
-				mc.timer.timerSpeed = 1.0f;
-				if (testCanBhop() && mc.thePlayer.onGround) {
-					// Vanilla jump physics preserves the normal vertical movement envelope.
-					mc.thePlayer.jump();
+				mc.timer.timerSpeed = 1.2f;
+				if (!mc.thePlayer.isMoving()) {
+					resetGroundCycle();
+				} else if (mc.thePlayer.onGround) {
+					groundJumpPending = false;
+					if (++groundHoldTicks >= GROUND_HOLD_TICKS) {
+						groundHoldTicks = 0;
+						groundJumpPending = true;
+						stage = 2;
+						moveSpeed = mc.thePlayer.getMoveSpeed();
+						mc.thePlayer.jump();
+						if (lh.getValue()) {
+							mc.thePlayer.motionY -= 0.30000001192092896;
+						}
+					}
+				} else {
+					groundHoldTicks = 0;
+					groundJumpPending = false;
 				}
 				break;
 			}
@@ -290,58 +308,55 @@ public class Speed extends BaseModule {
 	}
 
 	void test(MoveEvent event) {
-		mc.timer.timerSpeed = 1.0f;
-		if (!testCanBhop()) {
-			return; // Let normal Minecraft controls handle liquids, ladders, etc.
-		}
-
+		mc.timer.timerSpeed = 1.2f;
 		float forward = mc.thePlayer.movementInput.moveForward;
 		float strafe = mc.thePlayer.movementInput.moveStrafe;
 		float yaw = mc.thePlayer.rotationYaw;
+		if (forward == 0.0f && strafe == 0.0f) {
+			resetGroundCycle();
+			event.setMotionX(0.0D);
+			event.setMotionZ(0.0D);
+			return;
+		}
 
-		// Normalize diagonal input so W+A and W+D are not artificially faster.
+		final double baseSpeed = mc.thePlayer.getMoveSpeed();
+		final double normalLastDist = lastDist / groundAppliedMultiplier;
+		if (mc.thePlayer.onGround && !groundJumpPending) {
+			// Keep the baseline separate from the extra ground acceleration.
+			double progress = Math.min(1.0D,
+					groundHoldTicks / (double) (GROUND_HOLD_TICKS - 1));
+			groundAppliedMultiplier = 1.0D + (GROUND_MAX_MULTIPLIER1 - 1.0D) * progress;
+			moveSpeed = baseSpeed;
+			stage = 2;
+		} else {
+			// Original airborne speed stages, without the ground-only multiplier.
+			groundAppliedMultiplier = 1.0D;
+			if (stage == 2) {
+				moveSpeed = Math.max(baseSpeed, moveSpeed)
+						* (mc.thePlayer.ticksExisted % 2 == 0 ? 1.28D : 1.28D);
+			} else if (stage == 3) {
+				moveSpeed = normalLastDist - 0.66D * (normalLastDist - baseSpeed);
+			} else {
+				moveSpeed = normalLastDist - normalLastDist / 159.0D;
+			}
+			moveSpeed = Math.max(moveSpeed, baseSpeed);
+			++stage;
+		}
+
 		if (forward != 0.0f) {
 			if (strafe > 0.0f) yaw += forward > 0.0f ? -45.0f : 45.0f;
 			else if (strafe < 0.0f) yaw += forward > 0.0f ? 45.0f : -45.0f;
 			strafe = 0.0f;
 			forward = forward > 0.0f ? 1.0f : -1.0f;
-		} else if (strafe != 0.0f) {
+		} else {
 			strafe = strafe > 0.0f ? 1.0f : -1.0f;
 		}
-
-		final double radians = Math.toRadians(yaw + 90.0f);
-		final double mx = Math.cos(radians);
-		final double mz = Math.sin(radians);
-		final double desiredX = forward * mx + strafe * mz;
-		final double desiredZ = forward * mz - strafe * mx;
-
-		// Use Minecraft's own move-speed calculation, including potion effects.
-		// Ground: a very small boost; air: preserve existing horizontal momentum.
-		final double baseSpeed = mc.thePlayer.getMoveSpeed();
-		if (mc.thePlayer.onGround) {
-			final double groundSpeed = baseSpeed * 1.025D;
-			event.setMotionX(desiredX * groundSpeed);
-			event.setMotionZ(desiredZ * groundSpeed);
-		} else {
-			// No mid-air acceleration: conserve velocity while steering gradually.
-			final double x = event.getMotionX();
-			final double z = event.getMotionZ();
-			final double actualSpeed = Math.sqrt(x * x + z * z);
-			if (actualSpeed > 0.001D) {
-				final double maxTurn = Math.toRadians(10.0D);
-				final double currentAngle = Math.atan2(z, x);
-				final double targetAngle = Math.atan2(desiredZ, desiredX);
-				double delta = targetAngle - currentAngle;
-				while (delta > Math.PI) delta -= 2.0D * Math.PI;
-				while (delta < -Math.PI) delta += 2.0D * Math.PI;
-				delta = Math.max(-maxTurn, Math.min(maxTurn, delta));
-				final double newAngle = currentAngle + delta;
-				event.setMotionX(Math.cos(newAngle) * actualSpeed);
-				event.setMotionZ(Math.sin(newAngle) * actualSpeed);
-			}
-		}
+		final double appliedSpeed = moveSpeed * groundAppliedMultiplier;
+		final double mx = Math.cos(Math.toRadians(yaw + 90.0f));
+		final double mz = Math.sin(Math.toRadians(yaw + 90.0f));
+		event.setMotionX(forward * appliedSpeed * mx + strafe * appliedSpeed * mz);
+		event.setMotionZ(forward * appliedSpeed * mz - strafe * appliedSpeed * mx);
 	}
-
 	void cosmicAntiCheat(MoveEvent event) {
 		mc.thePlayer.stepHeight = 1f;
 	    if (MoveUtils.isInLiquid()) {

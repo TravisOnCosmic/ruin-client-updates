@@ -85,11 +85,11 @@ public void onPacket(PacketEvent e) {
         	  e.setPosY(e.getPosY() + 1E-5 + (mc.thePlayer.ticksExisted % 2 == 0 ? RandomUtils.nextDouble(1E-10, 1E-5) : -RandomUtils.nextDouble(1E-10, 1E-5)));
               mc.thePlayer.motionY = 0;
         if (mc.gameSettings.keyBindJump.isKeyDown()) {
-      	  mc.thePlayer.motionY = 1.3f;
+      	  mc.thePlayer.motionY = .8f;
         }
             	  
               }if (mc.gameSettings.keyBindSneak.isKeyDown()) {
-            	  mc.thePlayer.motionY = -1.3f;
+            	  mc.thePlayer.motionY = -.8f;
               }
                 }
             }

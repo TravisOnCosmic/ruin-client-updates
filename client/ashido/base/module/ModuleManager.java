@@ -111,6 +111,8 @@ public final class ModuleManager
 			}
 		}
 		load();
+		// Start each client session in Skeet, even if a previous GUI mode was saved.
+		GUI.mode.setMode("Skeet");
 		save();
 		Client.print(moduleList.size() + " modules loaded.");
 	}
