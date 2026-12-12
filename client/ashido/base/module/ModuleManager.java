@@ -55,6 +55,7 @@ public final class ModuleManager
 		moduleList.add(new KeepSprint());
 		moduleList.add(new KillAura());
 		moduleList.add(new AutoPot());
+		moduleList.add(new ThrowPot());
 		moduleList.add(new AutoClicker());
 		
 		/* Ghost */

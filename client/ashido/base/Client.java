@@ -148,7 +148,9 @@ public class Client {
                 String bind = mod.getBind();
                 if (bind == null || bind.isEmpty() || "NONE".equalsIgnoreCase(bind)) continue;
                 if (KeyboardUtils.stringToKeycode(bind.toUpperCase()) != e.key) continue;
-                if (mod instanceof client.ashido.impl.modules.player.PingAllies) {
+                if (mod instanceof client.ashido.impl.modules.combat.ThrowPot) {
+                    ((client.ashido.impl.modules.combat.ThrowPot)mod).onThrowKey();
+                } else if (mod instanceof client.ashido.impl.modules.player.PingAllies) {
                     ((client.ashido.impl.modules.player.PingAllies)mod).onPingKey();
                 } else {
                     mod.toggle();
