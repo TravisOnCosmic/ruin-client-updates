@@ -95,14 +95,18 @@ public final class CosmicRuinLauncher {
                 new SwingWorker<String, Void>() {
                     @Override protected String doInBackground() throws Exception {
                         String result;
+                        Path client;
                         try {
-                            result = ClientUpdater.update(base);
+                            ClientUpdater.Result update = ClientUpdater.update(base);
+                            client = update.client;
+                            result = update.message;
                         } catch (Exception updateError) {
-                            if (!Files.isRegularFile(base.resolve("RuinClient.jar"))) throw updateError;
+                            client = ClientUpdater.cachedClient(base);
+                            if (!Files.isRegularFile(client)) throw updateError;
                             result = "Update unavailable (" + updateError.getMessage()
                                     + "). Starting the installed client.";
                         }
-                        launch(base, gamePath, playerName);
+                        launch(base, gamePath, playerName, client);
                         return result;
                     }
                     @Override protected void done() {
@@ -147,10 +151,9 @@ public final class CosmicRuinLauncher {
         return Paths.get(appdata == null ? System.getProperty("user.home") : appdata, ".minecraft");
     }
 
-    private static void launch(Path base, Path game, String name) throws Exception {
+    private static void launch(Path base, Path game, String name, Path client) throws Exception {
         if (!name.matches("[A-Za-z0-9_]{3,16}"))
             throw new IllegalArgumentException("Enter a Minecraft player name (3–16 letters, numbers or underscores).");
-        Path client = base.resolve("RuinClient.jar");
         Path libs = base.resolve("libs");
         Path natives = base.resolve("natives");
         Path assets = game.resolve("assets");

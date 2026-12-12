@@ -12,18 +12,31 @@ import java.util.Properties;
 import java.util.zip.ZipFile;
 import javax.net.ssl.HttpsURLConnection;
 
-/** Downloads a complete, verified client before replacing the installed JAR. */
+/** Downloads verified, versioned client JARs without replacing an in-use JAR. */
 public final class ClientUpdater {
     private static final long MAX_JAR_BYTES = 100L * 1024L * 1024L;
     private static final int MAX_MANIFEST_BYTES = 16 * 1024;
+    private static final String ACTIVE_FILE = "active-client.properties";
 
     private ClientUpdater() { }
 
-    public static String update(Path app) throws IOException {
+    public static final class Result {
+        public final Path client;
+        public final String message;
+
+        private Result(Path client, String message) {
+            this.client = client;
+            this.message = message;
+        }
+    }
+
+    public static Result update(Path app) throws IOException {
         Path config = app.resolve("update-url.txt");
-        if (!Files.isRegularFile(config)) return "Updates are not configured.";
+        if (!Files.isRegularFile(config))
+            return new Result(cachedClient(app), "Updates are not configured.");
         String manifestUrl = new String(Files.readAllBytes(config), "UTF-8").trim();
-        if (manifestUrl.isEmpty()) return "Updates are not configured.";
+        if (manifestUrl.isEmpty())
+            return new Result(cachedClient(app), "Updates are not configured.");
 
         URL manifest = https(manifestUrl);
         Properties release = new Properties();
@@ -36,8 +49,15 @@ public final class ClientUpdater {
         if (!version.matches("[A-Za-z0-9._-]{1,64}") || !wantedHash.matches("[0-9a-f]{64}"))
             throw new IOException("The update manifest has an invalid version or SHA-256 hash.");
         Path client = app.resolve("RuinClient.jar");
-        if (Files.isRegularFile(client) && wantedHash.equals(sha256(client)))
-            return "Client is current (" + version + ").";
+        Path versioned = app.resolve("RuinClient-" + wantedHash + ".jar");
+        if (matches(versioned, wantedHash)) {
+            remember(app, versioned, wantedHash);
+            return new Result(versioned, "Client is current (" + version + ").");
+        }
+        if (matches(client, wantedHash)) {
+            remember(app, client, wantedHash);
+            return new Result(client, "Client is current (" + version + ").");
+        }
 
         String jarUrl = release.getProperty("jar", "RuinClient.jar").trim();
         URL download = https(new URL(manifest, jarUrl).toExternalForm());
@@ -54,22 +74,65 @@ public final class ClientUpdater {
                     output.write(buffer, 0, count);
                 }
             }
-            if (!wantedHash.equals(sha256(temporary)))
-                throw new IOException("The downloaded client failed its SHA-256 check.");
-            try (ZipFile jar = new ZipFile(temporary.toFile())) {
-                if (jar.getEntry("Start.class") == null ||
-                        jar.getEntry("net/minecraft/client/main/Main.class") == null)
-                    throw new IOException("The downloaded file is not a Ruin client JAR.");
-            }
+            if (!matches(temporary, wantedHash))
+                throw new IOException("The downloaded client failed its integrity check.");
             try {
-                Files.move(temporary, client, StandardCopyOption.ATOMIC_MOVE,
+                Files.move(temporary, versioned, StandardCopyOption.ATOMIC_MOVE,
                         StandardCopyOption.REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, client, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(temporary, versioned, StandardCopyOption.REPLACE_EXISTING);
             }
-            return "Updated client to " + version + ".";
+            remember(app, versioned, wantedHash);
+            return new Result(versioned, "Updated client to " + version + ".");
         } finally {
             Files.deleteIfExists(temporary);
+        }
+    }
+
+    /** Verified last download for offline launches; otherwise use the bundled JAR. */
+    public static Path cachedClient(Path app) {
+        Path bundled = app.resolve("RuinClient.jar");
+        Path active = app.resolve(ACTIVE_FILE);
+        if (!Files.isRegularFile(active)) return bundled;
+        Properties saved = new Properties();
+        try (InputStream input = Files.newInputStream(active)) {
+            saved.load(input);
+            String name = saved.getProperty("jar", "");
+            String hash = saved.getProperty("sha256", "").toLowerCase(Locale.ROOT);
+            if ((name.equals("RuinClient.jar") || name.matches("RuinClient-[0-9a-f]{64}\\.jar"))
+                    && hash.matches("[0-9a-f]{64}")) {
+                Path candidate = app.resolve(name);
+                if (matches(candidate, hash)) return candidate;
+            }
+        } catch (IOException ignored) { }
+        return bundled;
+    }
+
+    private static void remember(Path app, Path client, String hash) throws IOException {
+        Properties saved = new Properties();
+        saved.setProperty("jar", client.getFileName().toString());
+        saved.setProperty("sha256", hash);
+        Path temporary = Files.createTempFile(app, "RuinClient-active-", ".tmp");
+        try {
+            try (java.io.OutputStream output = Files.newOutputStream(temporary)) {
+                saved.store(output, "Verified Ruin client");
+            }
+            try {
+                Files.move(temporary, app.resolve(ACTIVE_FILE), StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, app.resolve(ACTIVE_FILE), StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    private static boolean matches(Path candidate, String hash) throws IOException {
+        if (!Files.isRegularFile(candidate) || !hash.equals(sha256(candidate))) return false;
+        try (ZipFile jar = new ZipFile(candidate.toFile())) {
+            return jar.getEntry("Start.class") != null
+                    && jar.getEntry("net/minecraft/client/main/Main.class") != null;
         }
     }
 
