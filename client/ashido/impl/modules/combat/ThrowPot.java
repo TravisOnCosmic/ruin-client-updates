@@ -6,10 +6,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.play.client.C03PacketPlayer;
 import net.minecraft.network.play.client.C08PacketPlayerBlockPlacement;
 import net.minecraft.network.play.client.C09PacketHeldItemChange;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
 
-/** Throws one splash healing potion when the configured key is pressed. */
+/** Throws one single splash potion when the configured key is pressed. */
 public final class ThrowPot extends BaseModule {
     private static final long THROW_DELAY_MS = 150L;
     private static final long REFILL_DELAY_MS = 750L;
@@ -33,12 +31,12 @@ public final class ThrowPot extends BaseModule {
         long now = System.currentTimeMillis();
         if (now - lastThrow < THROW_DELAY_MS) return;
 
-        int slot = findHealingPotion();
+        int slot = findSingleSplashPotion();
         if (slot < 0) {
             // A stacked potion is only used to refill the dedicated single slots.
             // The next key press throws a single after the server updates them.
             if (singleSlotsEmpty() && now - lastRefill >= REFILL_DELAY_MS) {
-                int stackedSlot = findStackedHealingPotion();
+                int stackedSlot = findStackedSplashPotion();
                 if (stackedSlot >= 0) {
                     rightClickStackedPotion(stackedSlot);
                     lastRefill = now;
@@ -67,10 +65,10 @@ public final class ThrowPot extends BaseModule {
         lastThrow = now;
     }
 
-    private int findHealingPotion() {
-        for (int slot = FIRST_SINGLE_SLOT; slot < AFTER_LAST_SINGLE_SLOT; slot++) {
+    private int findSingleSplashPotion() {
+        for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
-            if (stack != null && stack.stackSize == 1 && isSplashHealing(stack)) return slot;
+            if (stack != null && stack.stackSize == 1 && isSplashPotion(stack)) return slot;
         }
         return -1;
     }
@@ -82,24 +80,18 @@ public final class ThrowPot extends BaseModule {
         return true;
     }
 
-    private int findStackedHealingPotion() {
+    private int findStackedSplashPotion() {
         for (int slot = 0; slot < 9; slot++) {
             if (slot >= FIRST_SINGLE_SLOT && slot < AFTER_LAST_SINGLE_SLOT) continue;
             ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
-            if (stack != null && stack.stackSize > 1 && isSplashHealing(stack)) return slot;
+            if (stack != null && stack.stackSize > 1 && isSplashPotion(stack)) return slot;
         }
         return -1;
     }
 
-    private boolean isSplashHealing(ItemStack stack) {
-        if (!(stack.getItem() instanceof ItemPotion)
-                || !ItemPotion.isSplash(stack.getItemDamage())) return false;
-        ItemPotion item = (ItemPotion) stack.getItem();
-        if (item.getEffects(stack) == null) return false;
-        for (PotionEffect effect : item.getEffects(stack)) {
-            if (effect.getPotionID() == Potion.heal.id) return true;
-        }
-        return false;
+    private boolean isSplashPotion(ItemStack stack) {
+        return stack.getItem() instanceof ItemPotion
+                && ItemPotion.isSplash(stack.getItemDamage());
     }
 
     private void rightClickStackedPotion(int slot) {
