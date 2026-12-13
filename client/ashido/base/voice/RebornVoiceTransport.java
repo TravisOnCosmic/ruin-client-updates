@@ -130,8 +130,24 @@ public final class RebornVoiceTransport {
         while (running && socket == expected) {
             try { Thread.sleep(10000L); } catch (InterruptedException ex) { break; }
             if (!running || socket != expected) break;
-            if (verified && System.currentTimeMillis() - lastRx > 15000L) verified = false;
-            if (!rejected && !verified) sendHello();
+            if (verified && System.currentTimeMillis() - lastRx > 15000L) {
+                // Reborn reopens its UDP socket after a silent relay. Keeping the
+                // old socket can leave us stuck behind an expired UDP mapping.
+                synchronized (this) {
+                    if (running && socket == expected && sessionToken != null && server != null) {
+                        byte[] token = Arrays.copyOf(sessionToken, sessionToken.length);
+                        try {
+                            connect(token, server.getHostAddress(), port);
+                        } finally {
+                            Arrays.fill(token, (byte)0);
+                        }
+                    }
+                }
+                break;
+            }
+            // The server also expects this while verified; without it an idle
+            // voice session falls back to "Connecting" after 15 seconds.
+            if (!rejected) sendHello();
         }
     }
 
