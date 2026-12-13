@@ -416,7 +416,7 @@ public class HUD extends BaseModule
         if (module == null || !module.isEnabled()) return 0f;
         int entries = 0;
         for (BaseModule mod : ModuleManager.getModules()) {
-            if (mod.isEnabled() && mod.isVisible() && mod.getType() != BaseModule.Type.COSMIC) ++entries;
+            if (showInArrayList(mod)) ++entries;
         }
         final float scale = getOverlayScale();
         final FontRenderer ui = RuinFonts.ui();
@@ -659,7 +659,7 @@ public class HUD extends BaseModule
     private static List<BaseModule> getSortedModuleArray() {
         final List<BaseModule> list = new ArrayList<>();
         for (final BaseModule mod : ModuleManager.getModules()) {
-            if (mod.isEnabled() && mod.isVisible() && mod.getType() != BaseModule.Type.COSMIC) {
+            if (showInArrayList(mod)) {
                 list.add(mod);
             }
         }
@@ -683,6 +683,11 @@ public class HUD extends BaseModule
         });
         return list;
     }
+    private static boolean showInArrayList(final BaseModule mod) {
+        return mod.isEnabled() && mod.isVisible()
+                && (mod.getType() != BaseModule.Type.COSMIC || mod instanceof VoiceChat);
+    }
+
     private void renderArmor(int startX, int startY, int spacing) {
         new ScaledResolution(this.mc);
         ItemStack helmet = this.mc.thePlayer.inventory.armorItemInSlot(3);
