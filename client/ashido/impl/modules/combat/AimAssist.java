@@ -4,6 +4,7 @@ import client.ashido.base.event.EventImpl;
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.target.Focus;
 import client.ashido.base.target.Targets;
+import client.ashido.base.utilities.RotationSteps;
 import client.ashido.base.value.types.ModeValue;
 import client.ashido.base.value.types.OptionValue;
 import client.ashido.base.value.types.SliderValue;
@@ -105,6 +106,11 @@ public class AimAssist extends BaseModule {
             trackedTarget = null;
             return;
         }
+        // Let KillAura own rotations while it has a target.
+        if (KillAura.entity != null) {
+            trackedTarget = null;
+            return;
+        }
         if (breakBlocks.getValue() && attacking && mc.playerController.func_181040_m()) {
             trackedTarget = null;
             return;
@@ -143,10 +149,11 @@ public class AimAssist extends BaseModule {
                 && (aim.hitbox.isVecInside(eyes) || aim.hitbox.calculateIntercept(eyes,
                 eyes.addVector(look.xCoord * maximum, look.yCoord * maximum, look.zCoord * maximum)) != null)) return;
 
-        float yaw = step(aim.yaw, horizontalSpeed.getValue(), frameSeconds);
-        float pitch = step(aim.pitch, verticalSpeed.getValue(), frameSeconds);
+        float yaw = RotationSteps.snap(step(aim.yaw, horizontalSpeed.getValue(), frameSeconds));
+        float pitch = RotationSteps.snap(step(aim.pitch, verticalSpeed.getValue(), frameSeconds));
         // Apply through the same angle update as mouse input so camera interpolation stays aligned.
-        mc.thePlayer.setAngles(yaw / 0.15F, -pitch / 0.15F);
+        if (yaw != 0.0F || pitch != 0.0F)
+            mc.thePlayer.setAngles(yaw / 0.15F, -pitch / 0.15F);
     }
 
     private AimPoint aimAt(EntityLivingBase target, Vec3 eyes, Vec3 look, float partialTicks,

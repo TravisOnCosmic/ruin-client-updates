@@ -264,16 +264,18 @@ public class AngleUtils
         return newAngle;
     }
     
-    public static void faceTarget(final Entity ent, final float turnRate, final PlayerTickEvent e) {
+    public static boolean faceTarget(final Entity ent, final float turnRate, final PlayerTickEvent e) {
         final double difX = ent.posX - Minecraft.getMinecraft().thePlayer.posX;
         final double difZ = ent.posZ - Minecraft.getMinecraft().thePlayer.posZ;
         final double difY = ent.posY - (Minecraft.getMinecraft().thePlayer.posY + Minecraft.getMinecraft().thePlayer.getEyeHeight()) + ent.getEyeHeight() / 2.0f;
         final double helper = Math.sqrt(difX * difX + difZ * difZ);
         final float yaw = (float)(Math.atan2(difZ, difX) * 180.0 / 3.141592653589793) - 90.0f;
         final float pitch = (float)(-(Math.atan2(difY, helper) * 180.0 / 3.141592653589793));
-        float[] rotations = { AngleUtils.mc.thePlayer.rotationYaw, AngleUtils.mc.thePlayer.rotationPitch };
-        rotations = getAngle(rotations, getRotations(ent, false, e), turnRate);
-        e.setYaw(rotations[0]).setPitch(rotations[1]);
+        e.setYaw(e.getYaw() + RotationSteps.yawDelta(yaw, e.getYaw(), turnRate));
+        e.setPitch(MathHelper.clamp_float(e.getPitch()
+                + RotationSteps.pitchDelta(pitch, e.getPitch(), turnRate), -90.0f, 90.0f));
+        return Math.abs(MathHelper.wrapAngleTo180_float(yaw - e.getYaw())) <= 6.0f
+                && Math.abs(pitch - e.getPitch()) <= 6.0f;
     }
     
     private static float getAngle(final float[] original, final float[] rotations) {

@@ -43,6 +43,9 @@ public class KillAura extends BaseModule {
 	private int duraHits;
 	private byte tick;
 	public static EntityLivingBase entity;
+	private EntityLivingBase lastRotationTarget;
+	private float serverYaw, serverPitch, viewYaw, viewPitch;
+	private boolean hasServerRotation;
 
 	public static ModeValue mode = new ModeValue("Mode", new String[] { "Cosmic", "Dura", "Double Hit" }, "Cosmic");
 
@@ -93,12 +96,16 @@ public class KillAura extends BaseModule {
 		super.onEnable();
 		tick = 0;
 		angleTimer.reset();
+		hasServerRotation = false;
+		lastRotationTarget = null;
 	}
 
 	@Override
 	public void onDisable() {
 		this.unblock();
 		entity = null;
+		hasServerRotation = false;
+		lastRotationTarget = null;
 		super.onDisable();
 	}
 
@@ -114,8 +121,9 @@ public class KillAura extends BaseModule {
 			setSuffix(mode.getMode());
 			if (mc.thePlayer.isDead)
 				toggle();
+			EntityLivingBase previousTarget = entity;
 			entity = null;
-			List entities = (List) mc.theWorld.loadedEntityList.parallelStream()
+			List entities = (List) mc.theWorld.loadedEntityList.stream()
 					.filter(EntityLivingBase.class::isInstance).map(EntityLivingBase.class::cast).filter(this::isValid)
 					.sorted((e1, e2) -> {
 
@@ -133,21 +141,30 @@ public class KillAura extends BaseModule {
 					        return 1;
 					    }
 
-					    return Float.compare(
-					            AngleUtils.getRotations(e1)[0],
-					            AngleUtils.getRotations(e2)[0]
-					    );
+					    return Double.compare(AngleUtils.getFOVTo(e1), AngleUtils.getFOVTo(e2));
 					})
 					.collect(Collectors.toList());
-			if (!entities.isEmpty()) {
+			if (previousTarget != null && isValid(previousTarget) && entities.contains(previousTarget)) {
+				entity = previousTarget;
+			} else if (!entities.isEmpty()) {
 				entity = (EntityLivingBase) entities.get(0);
 			}
 
 			if (entity != null) {
-				if (silent.getValue())
-					AngleUtils.faceTarget(entity, 360.0f, e);
-				else
-					AngleUtils.faceTarget(entity, 360.0f, e);
+				float currentViewYaw = e.getYaw();
+				float currentViewPitch = e.getPitch();
+				if (hasServerRotation && lastRotationTarget == entity) {
+					e.setYaw(serverYaw + net.minecraft.util.MathHelper.wrapAngleTo180_float(currentViewYaw - viewYaw));
+					e.setPitch(net.minecraft.util.MathHelper.clamp_float(
+							serverPitch + currentViewPitch - viewPitch, -90.0f, 90.0f));
+				}
+				boolean aligned = AngleUtils.faceTarget(entity, 35.0f, e);
+				serverYaw = e.getYaw();
+				serverPitch = e.getPitch();
+				viewYaw = currentViewYaw;
+				viewPitch = currentViewPitch;
+				hasServerRotation = true;
+				lastRotationTarget = entity;
 
 				if (entity.hurtTime > 3 && mc.thePlayer.getCurrentEquippedItem() != null && mc.thePlayer.isSwingInProgress
 						&& mc.thePlayer.getCurrentEquippedItem().getItem() instanceof ItemSword
@@ -158,7 +175,7 @@ public class KillAura extends BaseModule {
 					
 				}
 
-				if (angleTimer.delay(125.0D) && mc.currentScreen == null && KAtimer.delay((double) ((float) (1000.0D / this.random())))) {
+				if (aligned && angleTimer.delay(125.0D) && mc.currentScreen == null && KAtimer.delay((double) ((float) (1000.0D / this.random())))) {
 					if (mc.thePlayer.isBlocking() && autoblock.getValue()) {
 					}
 
@@ -211,6 +228,8 @@ public class KillAura extends BaseModule {
 				}
 			} else {
 				angleTimer.reset();
+				hasServerRotation = false;
+				lastRotationTarget = null;
 			}
 		} else if (e.isPost()) {
 			
@@ -240,7 +259,7 @@ public class KillAura extends BaseModule {
                 || (autoSetBlazesOnly && !(entity instanceof EntityBlaze))
                 || AngleUtils.getFOVTo(entity) > fov.getValue()
                 || mc.thePlayer.getDistanceToEntity(entity) > range.getValue()
-                || (!rayTrace.getValue() && !mc.thePlayer.canEntityBeSeen(entity))) return false;
+				|| (rayTrace.getValue() && !mc.thePlayer.canEntityBeSeen(entity))) return false;
 
         if (entity instanceof EntityPlayer) return players.getValue() && !Targets.isFriend(entity.getName());
         if (entity instanceof EntityBat) return bats.getValue();
