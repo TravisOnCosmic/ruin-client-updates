@@ -34,6 +34,7 @@ import net.minecraft.network.play.client.C16PacketClientStatus;
 import net.minecraft.potion.Potion;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.Vec3;
 
 public class KillAura extends BaseModule {
 	private boolean isBlocking;
@@ -175,7 +176,9 @@ public class KillAura extends BaseModule {
 					
 				}
 
-				if (aligned && angleTimer.delay(125.0D) && mc.currentScreen == null && KAtimer.delay((double) ((float) (1000.0D / this.random())))) {
+				if (aligned && (!rayTrace.getValue() || isAimedAt(entity, e.getYaw(), e.getPitch()))
+						&& angleTimer.delay(125.0D) && mc.currentScreen == null
+						&& KAtimer.delay((double) ((float) (1000.0D / this.random())))) {
 					if (mc.thePlayer.isBlocking() && autoblock.getValue()) {
 					}
 
@@ -258,14 +261,27 @@ public class KillAura extends BaseModule {
                 || entity == mc.thePlayer || !entity.isEntityAlive()
                 || (autoSetBlazesOnly && !(entity instanceof EntityBlaze))
                 || AngleUtils.getFOVTo(entity) > fov.getValue()
-                || mc.thePlayer.getDistanceToEntity(entity) > range.getValue()
-				|| (rayTrace.getValue() && !mc.thePlayer.canEntityBeSeen(entity))) return false;
+				|| mc.thePlayer.getDistanceToEntity(entity) > range.getValue()) return false;
 
         if (entity instanceof EntityPlayer) return players.getValue() && !Targets.isFriend(entity.getName());
         if (entity instanceof EntityBat) return bats.getValue();
         return (mobs.getValue() && entity instanceof EntityMob)
                 || (animals.getValue() && entity instanceof EntityAnimal);
     }
+
+	private boolean isAimedAt(EntityLivingBase target, float yaw, float pitch) {
+		Vec3 eyes = new Vec3(mc.thePlayer.posX,
+				mc.thePlayer.posY + mc.thePlayer.getEyeHeight(), mc.thePlayer.posZ);
+		double yawRadians = Math.toRadians(yaw);
+		double pitchRadians = Math.toRadians(pitch);
+		double horizontal = Math.cos(pitchRadians);
+		double reach = range.getValue() + 1.0D;
+		Vec3 end = eyes.addVector(-Math.sin(yawRadians) * horizontal * reach,
+				-Math.sin(pitchRadians) * reach,
+				Math.cos(yawRadians) * horizontal * reach);
+		return target.getEntityBoundingBox().expand(0.1D, 0.1D, 0.1D).isVecInside(eyes)
+				|| target.getEntityBoundingBox().expand(0.1D, 0.1D, 0.1D).calculateIntercept(eyes, end) != null;
+	}
 	public static void sendPacket(Packet packet) {
         mc.getNetHandler().getNetworkManager().sendPacket(packet);
     }
