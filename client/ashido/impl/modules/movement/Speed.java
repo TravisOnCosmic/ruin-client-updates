@@ -62,8 +62,8 @@ public class Speed extends BaseModule {
 	private float speedTimer = 1.3f;
 	private int timer;
 	private int groundTicks;
-	private static final int GROUND_HOLD_TICKS = 2;
-	private static final double GROUND_MAX_MULTIPLIER = 1.55D;
+	private static final int GROUND_HOLD_TICKS = 4;
+	private static final double GROUND_MAX_MULTIPLIER = 1.35D;
 	private static final double GROUND_MAX_MULTIPLIER1 = 1.25D;
 	private int groundHoldTicks;
 	private boolean groundJumpPending;
@@ -147,12 +147,8 @@ public class Speed extends BaseModule {
 			lastDist = Math.hypot(mc.thePlayer.posX - mc.thePlayer.prevPosX, mc.thePlayer.posZ - mc.thePlayer.prevPosZ);
 			if (mc.thePlayer.getFoodStats().getFoodLevel() > 6 && !mc.thePlayer.isSprinting())
 				mc.thePlayer.setSprinting(true);
-			if (!mode.getMode().equalsIgnoreCase("Test")) {
-				groundHoldTicks = 0;
-				groundJumpPending = false;
-				groundAppliedMultiplier = 1.0D;
-			}
-			if (!mode.getMode().equalsIgnoreCase("OnGround")) {
+			if (!mode.getMode().equalsIgnoreCase("OnGround")
+					&& !mode.getMode().equalsIgnoreCase("Test")) {
 				groundHoldTicks = 0;
 				groundJumpPending = false;
 				groundAppliedMultiplier = 1.0D;
@@ -363,7 +359,7 @@ public class Speed extends BaseModule {
 	    	mc.thePlayer.stepHeight = .6f;
             return;
         }
-        Speed.mc.timer.timerSpeed = 1.2f;
+        Speed.mc.timer.timerSpeed = 1f;
         final double round3 = MoveUtils.round(Speed.mc.thePlayer.posY - (int)Speed.mc.thePlayer.posY, 3);
         if (round3 == MoveUtils.round(0.138, 3)) {
             final EntityPlayerSP thePlayer6 = Speed.mc.thePlayer;
