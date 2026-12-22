@@ -61,7 +61,8 @@ public final class VisualColors {
 
     public static boolean usesMain(String module) {
         load();
-        return Boolean.parseBoolean(preferences.getProperty("module." + module + ".main", "true"));
+        return Boolean.parseBoolean(preferences.getProperty("module." + module + ".main",
+                "Gold Search".equals(module) ? "false" : "true"));
     }
 
     public static synchronized void setUsesMain(String module, boolean use) {
@@ -72,7 +73,8 @@ public final class VisualColors {
 
     public static int custom(String module) {
         load();
-        return parse(preferences.getProperty("module." + module + ".color"), mainColor);
+        return parse(preferences.getProperty("module." + module + ".color"),
+                "Gold Search".equals(module) ? 0xFFFFD34E : mainColor);
     }
 
     public static synchronized void setCustom(String module, int color) {

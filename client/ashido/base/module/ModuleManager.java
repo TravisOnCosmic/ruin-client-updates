@@ -93,6 +93,7 @@ public final class ModuleManager
 		moduleList.add(new Waypoints());
 		moduleList.add(new NameTags());
 		moduleList.add(new StorageESP());
+		moduleList.add(new GoldSearch());
 		moduleList.add(new Tracers());
 		moduleList.add(new Trajectories());
 		moduleList.add(new TargetHud());
