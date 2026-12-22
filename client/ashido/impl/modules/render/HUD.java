@@ -55,6 +55,7 @@ public class HUD extends BaseModule
     public static OptionValue tophat = new OptionValue("Top Hat", false);
     public static OptionValue aList = new OptionValue("Array List", true);
     public static OptionValue compass = new OptionValue("Compass", true);
+    public static OptionValue bpsCounter = new OptionValue("BPS Counter", true);
     public static ModeValue style = new ModeValue("HUD Mode",
             new String[] {"Clean", "Exhibition", "Reborn", "Classic"}, "Clean");
     // Astolfo-style row-to-row color wave. The palette stays purple/lilac,
@@ -75,6 +76,12 @@ public class HUD extends BaseModule
     // Retain entries for a short time after disabling so they can animate out.
     private final Map<BaseModule, ArrayEntry> animatedArray = new LinkedHashMap<BaseModule, ArrayEntry>();
     private long lastArrayFrameNanos = 0L;
+    private final long[] bpsTimes = new long[64];
+    private final double[] bpsDistances = new double[64];
+    private int bpsHead, bpsCount;
+    private double bpsDistanceSum;
+    private double bpsLastX = Double.NaN, bpsLastZ = Double.NaN;
+    private Object bpsWorld;
 
     private static final class ArrayEntry {
         String text;
@@ -109,6 +116,7 @@ public class HUD extends BaseModule
 		addValue(aList);
         addValue(style);
         addValue(compass);
+        addValue(bpsCounter);
         addValue(hudScale);
         addValue(arrayWaveColors);
         addValue(arrayWaveSpeed);
@@ -282,6 +290,68 @@ public class HUD extends BaseModule
                 y + 25f, 0xFFE4CCFF);
     }
 
+    private void resetBps() {
+        bpsHead = bpsCount = 0;
+        bpsDistanceSum = 0d;
+        bpsLastX = bpsLastZ = Double.NaN;
+        bpsWorld = mc.theWorld;
+    }
+
+    private double blocksPerSecond() {
+        long now = System.nanoTime();
+        if (bpsWorld != mc.theWorld || Double.isNaN(bpsLastX)) {
+            resetBps();
+            bpsLastX = mc.thePlayer.posX;
+            bpsLastZ = mc.thePlayer.posZ;
+            return 0d;
+        }
+        double distance = Math.hypot(mc.thePlayer.posX - bpsLastX,
+                mc.thePlayer.posZ - bpsLastZ);
+        bpsLastX = mc.thePlayer.posX;
+        bpsLastZ = mc.thePlayer.posZ;
+        if (distance > 10d) {
+            resetBps();
+            bpsLastX = mc.thePlayer.posX;
+            bpsLastZ = mc.thePlayer.posZ;
+            return 0d;
+        }
+        if (distance > 0.0001d) {
+            if (bpsCount == bpsTimes.length) {
+                bpsDistanceSum -= bpsDistances[bpsHead];
+                bpsHead = (bpsHead + 1) % bpsTimes.length;
+                bpsCount--;
+            }
+            int tail = (bpsHead + bpsCount) % bpsTimes.length;
+            bpsTimes[tail] = now;
+            bpsDistances[tail] = distance;
+            bpsDistanceSum += distance;
+            bpsCount++;
+        }
+        while (bpsCount > 0 && now - bpsTimes[bpsHead] > 1000000000L) {
+            bpsDistanceSum -= bpsDistances[bpsHead];
+            bpsHead = (bpsHead + 1) % bpsTimes.length;
+            bpsCount--;
+        }
+        return Math.max(0d, bpsDistanceSum);
+    }
+
+    private void drawBps(int accent) {
+        String value = String.format(java.util.Locale.ROOT, "%.1f", blocksPerSecond());
+        final FontRenderer font = RuinFonts.ui();
+        if ("Reborn".equals(style.getMode())) {
+            font.drawStringWithShadow("BPS  " + value, 4f,
+                    8f + font.FONT_HEIGHT * 2f, accent);
+            return;
+        }
+        float panelY = "Classic".equals(style.getMode()) ? 56f : 48f;
+        float panelWidth = Math.max(80f, font.getStringWidth("BPS  " + value) + 18f);
+        drawHudPanel(4f, panelY, panelWidth, 19f, accent);
+        font.drawStringWithShadow("BPS", 12f, panelY + 6f, accent);
+        font.drawStringWithShadow(value,
+                4f + panelWidth - 9f - font.getStringWidth(value),
+                panelY + 6f, 0xFFF4F4F6);
+    }
+
     @EventImpl
     public void onGameOverlay(RenderEvent.IngameOverlayEvent e) {
         if (mc.thePlayer == null || mc.theWorld == null || !e.isPost()) return;
@@ -334,6 +404,9 @@ public class HUD extends BaseModule
         } else {
             drawModernHeader(accent, exhibition);
         }
+
+        if (bpsCounter.getValue()) drawBps(accent);
+        else resetBps();
 
         // Degree-accurate, centered Fortnite-style compass ribbon.
         if (compass.getValue() && !"Reborn".equals(style.getMode())) drawCompassStrip(var3, accent);

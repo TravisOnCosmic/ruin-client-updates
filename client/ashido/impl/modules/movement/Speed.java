@@ -46,7 +46,7 @@ public class Speed extends BaseModule {
 	public static boolean Speed1 = true;
 	private Timer jump = new Timer();
 	private boolean lowHop;
-	public static ModeValue mode = new ModeValue("Mode", new String[] { "OnGround", "Cosmic", "Test", }, "OnGround");
+	public static ModeValue mode = new ModeValue("Mode", new String[] { "OnGround", "Cosmic", "Test", "Potion+" }, "OnGround");
 	public static SliderValue tSpeed = new SliderValue("Timer Speed", 3f, 0.1f, 10, .1f);
 	public static SliderValue mSpeed = new SliderValue("Move Speed", 1f, 0.1f, 3f, .01f);
 	public static OptionValue lh = new OptionValue("Lowhop", true);
@@ -134,7 +134,28 @@ public class Speed extends BaseModule {
 		case "Test":
 			test(e);
 			break;
+		case "Potion+":
+			potionStep(e);
+			break;
 		}
+	}
+
+	/** Add one effective Swiftness level without changing potion effects or tick rate. */
+	private void potionStep(MoveEvent event) {
+		if (mc.thePlayer == null || mc.theWorld == null
+				|| mc.thePlayer.movementInput == null
+				|| mc.thePlayer.movementInput.moveForward == 0.0f
+						&& mc.thePlayer.movementInput.moveStrafe == 0.0f
+				|| mc.thePlayer.isInWater() || mc.thePlayer.isInLava()
+				|| mc.thePlayer.isOnLadder() || mc.thePlayer.capabilities.isFlying
+				|| mc.thePlayer.ridingEntity != null) return;
+		int level = mc.thePlayer.isPotionActive(Potion.moveSpeed)
+				? mc.thePlayer.getActivePotionEffect(Potion.moveSpeed).getAmplifier() + 1 : 0;
+		double currentFactor = 1.0D + 0.2D * level;
+		double nextFactor = currentFactor + 0.2D;
+		double ratio = nextFactor / currentFactor;
+		event.setMotionX(event.getMotionX() * ratio);
+		event.setMotionZ(event.getMotionZ() * ratio);
 	}
 
 	@EventImpl
@@ -145,7 +166,8 @@ public class Speed extends BaseModule {
 			else groundTicks = 0;
 			setSuffix(mode.getMode());
 			lastDist = Math.hypot(mc.thePlayer.posX - mc.thePlayer.prevPosX, mc.thePlayer.posZ - mc.thePlayer.prevPosZ);
-			if (mc.thePlayer.getFoodStats().getFoodLevel() > 6 && !mc.thePlayer.isSprinting())
+			if (!mode.getMode().equalsIgnoreCase("Potion+")
+					&& mc.thePlayer.getFoodStats().getFoodLevel() > 6 && !mc.thePlayer.isSprinting())
 				mc.thePlayer.setSprinting(true);
 			if (!mode.getMode().equalsIgnoreCase("OnGround")
 					&& !mode.getMode().equalsIgnoreCase("Test")) {
@@ -154,6 +176,9 @@ public class Speed extends BaseModule {
 				groundAppliedMultiplier = 1.0D;
 			}
 			switch (mode.getMode()) {
+			case "Potion+":
+				mc.timer.timerSpeed = 1.0f;
+				break;
 			case "OnGround":
 				mc.timer.timerSpeed = 1.2f;
 				if (!mc.thePlayer.isMoving()) {
