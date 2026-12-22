@@ -1,5 +1,7 @@
 package client.ashido.impl.modules.render;
 
+import client.ashido.base.render.ui.clickgui.VisualColors;
+
 import java.awt.Color;
 
 import org.lwjgl.opengl.GL11;
@@ -269,7 +271,7 @@ public class TargetHud extends BaseModule {
                 ? auraTarget : null;
     }
     // Fixed neon palette used by the approved mockup. These are intentionally
-    // independent of the configurable ClickGUI accent: Ruin mode has its own look.
+    // Ruin mode keeps its own neon palette except for its configurable health accent.
     private static final int NEON_VIOLET = 0xFFB64CFF;
     private static final int NEON_PINK = 0xFFE18CFF;
     private static final int NEON_PURPLE = 0xFF9634EE;
@@ -449,7 +451,7 @@ public class TargetHud extends BaseModule {
         if (smoothHealth > .003f) {
             final float fill = Math.min(bw, Math.max(5f, bw * smoothHealth));
             GuiRender.glow(bx, by, fill, 9f, 4.5f, 0x66C045FE, 3);
-            GuiRender.pill(bx, by, fill, 9f, NEON_VIOLET, NEON_PURPLE);
+            GuiRender.pill(bx, by, fill, 9f, VisualColors.color("TargetHud"), VisualColors.color("TargetHud"));
             GuiRender.roundedOutline(bx, by, fill, 9f, 4.5f,
                     .7f, 0xA9FFC6FF);
             if (fill > 12f) {
@@ -507,7 +509,7 @@ public class TargetHud extends BaseModule {
             mc.fontRendererObj.drawString(amount, 79, 27, 0xFF919191);
             Gui.drawRect(79, 44, 214, 51, 0xFF050505);
             int fill = Math.round(133.0F * health / max);
-            if (fill > 0) Gui.drawRect(80, 45, 80 + fill, 50, 0xFF95C021);
+            if (fill > 0) Gui.drawRect(80, 45, 80 + fill, 50, VisualColors.color("TargetHud"));
             int itemX = 79;
             ItemStack held = enemy.getHeldItem();
             if (held != null) {

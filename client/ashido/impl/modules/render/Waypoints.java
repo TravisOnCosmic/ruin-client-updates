@@ -2,7 +2,7 @@ package client.ashido.impl.modules.render;
 
 import client.ashido.base.Client;
 import client.ashido.base.render.ui.clickgui.util.GuiRender;
-import client.ashido.base.render.ui.clickgui.util.Theme;
+import client.ashido.base.render.ui.clickgui.VisualColors;
 import client.ashido.base.event.EventImpl;
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.utilities.ColorUtils;
@@ -65,7 +65,7 @@ public class Waypoints extends BaseModule {
         GL11.glDepthMask(false);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        final int color = Theme.ACCENT_A;
+		final int color = VisualColors.color("Waypoints");
         final float r = ((color >> 16) & 255) / 255f;
         final float g = ((color >> 8) & 255) / 255f;
         final float b = (color & 255) / 255f;
@@ -154,8 +154,8 @@ public class Waypoints extends BaseModule {
         final float bx = -labelWidth / 2f;
         GuiRender.roundedRect(bx, -5f, labelWidth, 29f, 5f, 0xE60C0916);
         GuiRender.roundedOutline(bx, -5f, labelWidth, 29f, 5f, 1f,
-                GuiRender.withAlpha(Theme.ACCENT_A, 210));
-        GuiRender.roundedRect(bx + 5f, -1f, 2f, 21f, 1f, Theme.ACCENT_A);
+                GuiRender.withAlpha(VisualColors.color("Waypoints"), 210));
+        GuiRender.roundedRect(bx + 5f, -1f, 2f, 21f, 1f, VisualColors.color("Waypoints"));
         mc.fontRendererObj.drawStringWithShadow(name,
                 -mc.fontRendererObj.getStringWidth(name) / 2f, 0f, 0xFFF7F1FF);
         mc.fontRendererObj.drawStringWithShadow(meters,

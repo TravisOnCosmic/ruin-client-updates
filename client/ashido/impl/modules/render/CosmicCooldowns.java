@@ -1,5 +1,7 @@
 package client.ashido.impl.modules.render;
 
+import client.ashido.base.render.ui.clickgui.VisualColors;
+
 import client.ashido.base.event.EventImpl;
 import client.ashido.base.module.BaseModule;
 import client.ashido.impl.events.RenderEvent;
@@ -55,7 +57,7 @@ public final class CosmicCooldowns extends BaseModule {
         int height = 32 + lines.size() * 12;
         int y = Math.max(8, Math.min(210, screen.getScaledHeight() - height - 6));
         Gui.drawRect(x, y, x + width, y + height, 0xE5141820);
-        Gui.drawRect(x + 9, y + 8, x + 11, y + 20, 0xFFAA55FF);
+        Gui.drawRect(x + 9, y + 8, x + 11, y + 20, VisualColors.color("CosmicCooldowns"));
         font.drawStringWithShadow("Cooldowns", x + 16, y + 10, 0xFFFFFFFF);
         Gui.drawRect(x + 9, y + 24, x + width - 9, y + 25, 0x22FFFFFF);
         int lineY = y + 29;

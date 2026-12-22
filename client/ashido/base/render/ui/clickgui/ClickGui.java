@@ -124,7 +124,7 @@ public class ClickGui extends GuiScreen {
                 customColor = Integer.parseInt(props.getProperty("custom", "7C3AED"), 16) & 0xFFFFFF;
             } catch (Exception ignored) { colorIndex = 0; customColor = 0x7C3AED; }
         }
-        Theme.setAccent(colorIndex == 7 ? customColor : COLOR_VALUES[colorIndex]);
+        Theme.setAccent(VisualColors.main());
     }
 
     private void savePreferences() {
@@ -138,7 +138,7 @@ public class ClickGui extends GuiScreen {
 
     private void setPalette(final int index) {
         colorIndex = index;
-        Theme.setAccent(colorIndex == 7 ? customColor : COLOR_VALUES[colorIndex]);
+        VisualColors.setMain(colorIndex == 7 ? customColor : COLOR_VALUES[colorIndex]);
         savePreferences();
     }
 

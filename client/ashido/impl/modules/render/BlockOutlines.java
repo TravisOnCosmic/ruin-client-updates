@@ -2,7 +2,7 @@ package client.ashido.impl.modules.render;
 
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.value.types.SliderValue;
-import client.ashido.base.render.ui.clickgui.util.Theme;
+import client.ashido.base.render.ui.clickgui.VisualColors;
 
 /** Client-only selection outline. Does not touch hit detection or block interaction. */
 public final class BlockOutlines extends BaseModule {
@@ -31,5 +31,5 @@ public final class BlockOutlines extends BaseModule {
         BlockOutlines module = current();
         return module == null ? 0.4f : module.opacity.getValue() / 100f;
     }
-    public static int accent() { return Theme.ACCENT_A; }
+    public static int accent() { return VisualColors.color("Block Outlines"); }
 }

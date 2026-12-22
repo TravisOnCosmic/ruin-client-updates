@@ -11,6 +11,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.GLU;
 
 import client.ashido.base.event.EventImpl;
+import client.ashido.base.render.ui.clickgui.VisualColors;
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.target.Targets;
 import client.ashido.base.value.types.ModeValue;
@@ -109,9 +110,6 @@ public class ESP extends BaseModule {
        // addValue(mobs);
       //  addValue(animals);
         addValue(bats);
-        addValue(colorRed);
-        addValue(colorBlue);
-        addValue(colorGreen);
         addValue(colorAlpha);
         addValue(healthBar);
         addValue(healthFill);
@@ -230,10 +228,7 @@ public class ESP extends BaseModule {
         final String choice = color.getMode();
         if (choice.equalsIgnoreCase("Health"))
             return 0xff000000 | (Color.HSBtoRGB(box.health / 3.0f, 0.9f, 1f) & 0x00ffffff);
-        final int r = Math.round(clamp(colorRed.getValue()) * 255f);
-        final int g = Math.round(clamp(colorGreen.getValue()) * 255f);
-        final int b = Math.round(clamp(colorBlue.getValue()) * 255f);
-        return 0xff000000 | (r << 16) | (g << 8) | b;
+        return VisualColors.color("ESP");
     }
 
     private static float clamp(float f) { return Math.max(0f, Math.min(1f, f)); }

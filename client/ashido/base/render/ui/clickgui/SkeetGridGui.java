@@ -12,6 +12,7 @@ import org.lwjgl.opengl.GL11;
 
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.module.ModuleManager;
+import client.ashido.base.render.ui.clickgui.util.Theme;
 import client.ashido.base.utilities.RuinFonts;
 import client.ashido.base.value.BaseValue;
 import client.ashido.base.value.types.ModeValue;
@@ -27,8 +28,9 @@ public final class SkeetGridGui extends GuiScreen {
     private static final int SIDE = 74, GAP = 8;
     private static final int BG = 0xFF101010, PANEL = 0xFF141414;
     private static final int EDGE = 0xFF343434, WHITE = 0xFFE8E8E8;
-    private static final int GRAY = 0xFF888888, BLUE = 0xFF1FB4D9;
+    private static final int GRAY = 0xFF888888;
     private static final int MODULE = 1, OPTION = 2, MODE = 3, SLIDER = 4, FONT = 5, CHOICE = 6;
+    private static final int GEAR = 7, CLOSE = 8, COLOR_TOGGLE = 9, COLOR_BAR = 10;
     private static final String[] SETTINGS = {
             "Brightness", "AntiEffects", "Animations", "Waypoints", "Block Outlines", "Item Physics"
     };
@@ -55,10 +57,13 @@ public final class SkeetGridGui extends GuiScreen {
     private BaseModule binding;
     private boolean settings, dragging, waitingForBind;
     private int x, y, w, h, dx, dy, scroll, maxScroll, bareScroll, modeScroll, dropdownRows;
-    private Hit draggingSlider, modeBox;
+    private Hit draggingSlider, draggingColor, modeBox;
     private ModeValue openMode;
+    private BaseModule popup;
+    private int popupX, popupY, popupW, popupH, popupScroll, popupMaxScroll;
 
     public SkeetGridGui() {
+        VisualColors.load();
         for (BaseModule.Type type : ORDER) {
             for (BaseModule mod : ModuleManager.getModules()) {
                 if (mod.getType() == type || type == BaseModule.Type.EXPLOIT
@@ -88,7 +93,7 @@ public final class SkeetGridGui extends GuiScreen {
     private int left() { return x + SIDE + 18; }
     private int right() { return x + w - 17; }
     private int tray() { return y + h - 78; }
-    private int top() { return y + 42; }
+    private int top() { return y + (settings ? 145 : 42); }
     private int bottom() { return tray() - 10; }
     private int columns() {
         int area = right() - left();
@@ -144,11 +149,14 @@ public final class SkeetGridGui extends GuiScreen {
         drawGradientRect(px + 1, py + 1, px + 8, py + 8,
                 hover ? 0xFF555555 : 0xFF464646, 0xFF292929);
         if (on) drawGradientRect(px + 1, py + 1, px + 8, py + 8,
-                0xFF4CD2ED, 0xFF0985AE);
+                Theme.ACCENT_B, VisualColors.main());
     }
     private void hit(int kind, int x1, int y1, int x2, int y2,
             BaseModule mod, BaseValue value, String choice, boolean clip) {
-        if (clip) { y1 = Math.max(top(), y1); y2 = Math.min(bottom(), y2); }
+        if (clip) {
+            y1 = Math.max(popup != null ? popupY + 114 : top(), y1);
+            y2 = Math.min(popup != null ? popupY + popupH - 10 : bottom(), y2);
+        }
         if (x2 > x1 && y2 > y1)
             hits.add(new Hit(kind, x1, y1, x2, y2, mod, value, choice));
     }
@@ -163,6 +171,12 @@ public final class SkeetGridGui extends GuiScreen {
             else if (value instanceof ModeValue) n += 29;
         }
         return n;
+    }
+    private boolean visual(BaseModule mod) {
+        return mod != null && mod.getType() == BaseModule.Type.RENDER;
+    }
+    private int displayHeight(BaseModule mod) {
+        return visual(mod) ? 41 : cardHeight(values(mod));
     }
 
     private static void line(float x1, float y1, float x2, float y2, float stroke) {
@@ -180,6 +194,29 @@ public final class SkeetGridGui extends GuiScreen {
         }
         GL11.glEnd();
     }
+    private static void gear(float cx, float cy, float radius, int color) {
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT | GL11.GL_CURRENT_BIT);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glColor4f(((color >> 16) & 255) / 255f,
+                ((color >> 8) & 255) / 255f, (color & 255) / 255f, 1f);
+        GL11.glLineWidth(1.5f);
+        GL11.glBegin(GL11.GL_LINE_LOOP);
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8d;
+            GL11.glVertex2d(cx + Math.cos(a) * radius * .64,
+                    cy + Math.sin(a) * radius * .64);
+        }
+        GL11.glEnd();
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4d;
+            line((float)(cx + Math.cos(a) * radius * .7),
+                    (float)(cy + Math.sin(a) * radius * .7),
+                    (float)(cx + Math.cos(a) * radius),
+                    (float)(cy + Math.sin(a) * radius), 1.5f);
+        }
+        circle(cx, cy, radius * .24f);
+        GL11.glPopAttrib();
+    }
     private void icon(int index, int cx, int cy, int color) {
         GL11.glPushMatrix();
         GL11.glTranslatef(cx, cy, 0f);
@@ -195,18 +232,14 @@ public final class SkeetGridGui extends GuiScreen {
                 ((color >> 8) & 255) / 255f, (color & 255) / 255f, 1f);
         BaseModule.Type type = index == tabs.size() ? null : tabs.get(index);
         if (type == BaseModule.Type.COMBAT) {
-            GL11.glBegin(GL11.GL_POLYGON);
-            GL11.glVertex2f(cx - 13, cy - 13);
-            GL11.glVertex2f(cx - 10, cy - 12);
-            GL11.glVertex2f(cx - 5, cy - 3);
-            GL11.glVertex2f(cx + 5, cy + 3);
-            GL11.glVertex2f(cx + 8, cy + 6);
-            GL11.glVertex2f(cx + 5, cy + 9);
-            GL11.glVertex2f(cx + 1, cy + 6);
-            GL11.glVertex2f(cx - 9, cy - 1);
+            line(cx - 10, cy + 10, cx + 9, cy - 9, 4f);
+            line(cx - 12, cy + 3, cx - 3, cy + 12, 3f);
+            line(cx - 12, cy + 12, cx - 8, cy + 8, 4f);
+            GL11.glBegin(GL11.GL_TRIANGLES);
+            GL11.glVertex2f(cx + 6, cy - 8);
+            GL11.glVertex2f(cx + 13, cy - 13);
+            GL11.glVertex2f(cx + 8, cy - 6);
             GL11.glEnd();
-            line(cx + 3, cy + 9, cx + 10, cy + 2, 3f);
-            line(cx + 7, cy + 9, cx + 12, cy + 13, 3f);
         } else if (type == BaseModule.Type.GHOST) {
             circle(cx, cy - 8, 5f);
             GL11.glBegin(GL11.GL_TRIANGLES);
@@ -220,40 +253,22 @@ public final class SkeetGridGui extends GuiScreen {
             line(cx, cy - 5, cx - 9, cy - 3, 3f);
             line(cx, cy - 5, cx + 8, cy - 1, 3f);
         } else if (type == BaseModule.Type.RENDER) {
-            for (int i = 0; i < 8; i++) {
-                double a = Math.PI * i / 4d;
-                line((float)(cx + Math.cos(a) * 7), (float)(cy + Math.sin(a) * 7),
-                        (float)(cx + Math.cos(a) * 13), (float)(cy + Math.sin(a) * 13), 3f);
-            }
             GL11.glBegin(GL11.GL_LINE_LOOP);
-            for (int i = 0; i < 16; i++) {
+            for (int i = 0; i < 17; i++) {
                 double a = Math.PI * 2d * i / 16d;
-                GL11.glVertex2d(cx + Math.cos(a) * 7, cy + Math.sin(a) * 7);
+                GL11.glVertex2d(cx + Math.cos(a) * 12, cy + Math.sin(a) * 5);
             }
             GL11.glEnd();
-            circle(cx, cy, 2.5f);
+            circle(cx, cy, 4f);
         } else if (type == BaseModule.Type.COSMIC) {
             line(cx - 13, cy, cx - 5, cy, 2f); line(cx + 5, cy, cx + 13, cy, 2f);
             line(cx, cy - 13, cx, cy - 5, 2f); line(cx, cy + 5, cx, cy + 13, 2f);
             circle(cx, cy, 3f);
         } else if (type == BaseModule.Type.EXPLOIT) {
-            line(cx - 10, cy - 10, cx - 10, cy + 10, 2f);
-            line(cx + 10, cy - 10, cx + 10, cy + 10, 2f);
-            line(cx - 10, cy - 10, cx - 5, cy - 10, 2f);
-            line(cx + 5, cy - 10, cx + 10, cy - 10, 2f);
-            line(cx - 10, cy + 10, cx - 5, cy + 10, 2f);
-            line(cx + 5, cy + 10, cx + 10, cy + 10, 2f);
-            line(cx - 5, cy, cx + 5, cy, 3f);
-            line(cx, cy - 5, cx, cy + 5, 3f);
+            circle(cx - 5, cy + 3, 2.2f);
+            circle(cx + 5, cy + 3, 2.2f);
         } else {
-            GL11.glBegin(GL11.GL_POLYGON);
-            GL11.glVertex2f(cx - 12, cy + 11);
-            GL11.glVertex2f(cx - 7, cy + 12);
-            GL11.glVertex2f(cx + 9, cy - 5);
-            GL11.glVertex2f(cx + 5, cy - 9);
-            GL11.glEnd();
-            line(cx + 7, cy - 7, cx + 12, cy - 13, 4f);
-            line(cx - 11, cy + 11, cx - 14, cy + 13, 4f);
+            gear(cx, cy, 9f, 0xFF747474);
         }
         GL11.glPopAttrib();
         GL11.glPopMatrix();
@@ -267,11 +282,13 @@ public final class SkeetGridGui extends GuiScreen {
                 Gui.drawRect(x + 6, sy, x + SIDE, sy2, 0xFF070707);
                 Gui.drawRect(x + SIDE - 1, sy, x + SIDE + 1, sy2, EDGE);
                 Gui.drawRect(x + SIDE - 3, sy + tabStep() / 2 - 5,
-                        x + SIDE - 1, sy + tabStep() / 2 + 5, BLUE);
+                        x + SIDE - 1, sy + tabStep() / 2 + 5, VisualColors.main());
                 GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT |
                         GL11.GL_CURRENT_BIT);
                 GL11.glDisable(GL11.GL_TEXTURE_2D);
-                GL11.glColor4f(31f / 255f, 180f / 255f, 217f / 255f, 1f);
+                int accent = VisualColors.main();
+                GL11.glColor4f(((accent >> 16) & 255) / 255f,
+                        ((accent >> 8) & 255) / 255f, (accent & 255) / 255f, 1f);
                 GL11.glBegin(GL11.GL_TRIANGLES);
                 GL11.glVertex2f(x + SIDE - 1, sy + tabStep() / 2 - 5);
                 GL11.glVertex2f(x + SIDE + 5, sy + tabStep() / 2);
@@ -314,6 +331,10 @@ public final class SkeetGridGui extends GuiScreen {
             if (Mouse.isButtonDown(0)) setSlider(draggingSlider, mx);
             else draggingSlider = null;
         }
+        if (draggingColor != null) {
+            if (Mouse.isButtonDown(0)) setColorBar(draggingColor, mx);
+            else { VisualColors.flush(); draggingColor = null; }
+        }
         hits.clear();
         modeBox = null;
         shell(mx, my);
@@ -325,11 +346,14 @@ public final class SkeetGridGui extends GuiScreen {
             check(fx, fy, RuinFonts.VANILLA.equals(RuinFonts.family), false);
             text("Minecraft font", fx + 13, fy - 1, GRAY, .63f);
             hit(FONT, fx - 2, fy - 2, right(), fy + 13, null, null, null, false);
+            frame(left(), y + 43, right(), y + 135);
+            text("Client color", left() + 10, y + 40, WHITE, .69f);
+            drawColorEditor(null, left() + 10, y + 55, right() - left() - 20, mx, my, false);
         }
         List<BaseModule> plain = new ArrayList<BaseModule>();
         List<BaseModule> cards = new ArrayList<BaseModule>();
         for (BaseModule mod : modules()) {
-            if (values(mod).isEmpty()) plain.add(mod);
+            if (values(mod).isEmpty() && !visual(mod)) plain.add(mod);
             else cards.add(mod);
         }
         int[] heights = new int[columns()];
@@ -338,7 +362,7 @@ public final class SkeetGridGui extends GuiScreen {
             int col = 0;
             for (int j = 1; j < columns(); j++) if (heights[j] < heights[col]) col = j;
             cardCol[i] = col; cardTop[i] = heights[col];
-            heights[col] += cardHeight(values(cards.get(i))) + 9;
+            heights[col] += displayHeight(cards.get(i)) + 9;
         }
         int deepest = 0;
         for (int height : heights) deepest = Math.max(deepest, height);
@@ -357,7 +381,7 @@ public final class SkeetGridGui extends GuiScreen {
                     Math.round((bottom() - top()) * pixelScaleY));
             for (int i = 0; i < cards.size(); i++) {
                 int cy = top() + 7 + cardTop[i] - scroll;
-                int ch = cardHeight(values(cards.get(i)));
+                int ch = displayHeight(cards.get(i));
                 if (cy + ch < top() || cy > bottom()) continue;
                 drawCard(cards.get(i), left() + cardCol[i] * (colWidth() + GAP),
                         cy, colWidth(), mx, my);
@@ -366,9 +390,10 @@ public final class SkeetGridGui extends GuiScreen {
             GL11.glPopAttrib();
         }
         drawTray(plain, mx, my);
+        if (popup != null) drawPopup(mx, my);
         drawDropdown(mx, my);
         if (waitingForBind && binding != null)
-            text("Press a key for " + binding.getName(), left(), y + h - 9, BLUE, .61f);
+            text("Press a key for " + binding.getName(), left(), y + h - 9, VisualColors.main(), .61f);
         } finally {
             GL11.glPopMatrix();
         }
@@ -376,14 +401,21 @@ public final class SkeetGridGui extends GuiScreen {
 
     private void drawCard(BaseModule mod, int cx, int cy, int cw, int mx, int my) {
         List<BaseValue> vals = values(mod);
-        frame(cx, cy, cx + cw, cy + cardHeight(vals));
-        String name = fit(mod.getName(), cw - 23, .69f);
+        frame(cx, cy, cx + cw, cy + displayHeight(mod));
+        String name = fit(mod.getName(), cw - (visual(mod) ? 45 : 23), .69f);
         Gui.drawRect(cx + 8, cy, cx + 14 + width(name, .69f), cy + 3, PANEL);
         text(name, cx + 11, cy - 5, WHITE, .69f);
         check(cx + 8, cy + 12, mod.isEnabled(),
                 mx >= cx + 6 && mx < cx + cw - 5 && my >= cy + 9 && my < cy + 29);
         text("Enable", cx + 21, cy + 11, GRAY, .64f);
         String bind = mod.getBind();
+        if (visual(mod)) {
+            gear(cx + cw - 15, cy + 17, 6f, mx >= cx + cw - 25 && mx < cx + cw - 5
+                    && my >= cy + 8 && my < cy + 29 ? VisualColors.main() : GRAY);
+            hit(MODULE, cx + 5, cy + 8, cx + cw - 28, cy + 29, mod, null, null, true);
+            hit(GEAR, cx + cw - 26, cy + 8, cx + cw - 5, cy + 29, mod, null, null, true);
+            return;
+        }
         text(bind.isEmpty() ? "[-]" : "[" + fit(bind, 27, .55f) + "]",
                 cx + cw - 34, cy + 12, GRAY, .55f);
         hit(MODULE, cx + 5, cy + 8, cx + cw - 5, cy + 29, mod, null, null, true);
@@ -431,7 +463,7 @@ public final class SkeetGridGui extends GuiScreen {
         float part = Math.max(0f, Math.min(1f, (slider.getValue() - slider.getMinimum()) / range));
         int end = px + 1 + Math.round((track - 2) * part);
         if (end > px + 1) drawGradientRect(px + 1, bar + 1, end, bar + 3,
-                0xFF4EC9E8, 0xFF168BB1);
+                Theme.ACCENT_B, VisualColors.main());
         hit(SLIDER, px, bar - 4, px + track, bar + 8, null, slider, null, true);
     }
     private void drawMode(ModeValue mode, int px, int py, int pw) {
@@ -442,7 +474,7 @@ public final class SkeetGridGui extends GuiScreen {
                 0xFF303030, 0xFF202020);
         text(fit(mode.getMode(), bw - 20, .63f), px + 4, by + 3, WHITE, .63f);
         text(openMode == mode ? "^" : "v", px + bw - 11, by + 2,
-                openMode == mode ? BLUE : GRAY, .64f);
+                openMode == mode ? VisualColors.main() : GRAY, .64f);
         hit(MODE, px, by, px + bw, by + 15, null, mode, null, true);
         if (openMode == mode) modeBox = new Hit(MODE, px, by, px + bw, by + 15, null, mode, null);
     }
@@ -469,13 +501,107 @@ public final class SkeetGridGui extends GuiScreen {
             hit(MODULE, ax, py + 27, ax + cell - 3, py + 52, mod, null, null, false);
         }
     }
+    private void drawColorEditor(BaseModule mod, int px, int py, int pw,
+            int mx, int my, boolean checkbox) {
+        String name = mod == null ? null : mod.getName();
+        int color = name == null ? VisualColors.main() : VisualColors.custom(name);
+        if (checkbox) {
+            check(px, py + 1, VisualColors.usesMain(name),
+                    mx >= px && mx < px + pw && my >= py && my < py + 15);
+            text("Use client color", px + 13, py, WHITE, .62f);
+            hit(COLOR_TOGGLE, px, py, px + pw, py + 15, mod, null, null, false);
+            py += 17;
+        }
+        Gui.drawRect(px + pw - 26, py, px + pw - 4, py + 16, 0xFF050505);
+        Gui.drawRect(px + pw - 24, py + 2, px + pw - 6, py + 14,
+                name == null || VisualColors.usesMain(name) ? VisualColors.main() : color);
+        for (int i = 0; i < 3; i++) {
+            int channel = (color >> (16 - i * 8)) & 255;
+            int ry = py + i * 20;
+            text(i == 0 ? "Red" : i == 1 ? "Green" : "Blue", px, ry + 2, GRAY, .61f);
+            int bx = px + 48, bw = Math.max(40, Math.min(125, pw - 87));
+            Gui.drawRect(bx, ry + 5, bx + bw, ry + 10, 0xFF050505);
+            Gui.drawRect(bx + 1, ry + 6, bx + bw - 1, ry + 9, 0xFF3B3B3B);
+            Gui.drawRect(bx + 1, ry + 6, bx + 1 + (bw - 2) * channel / 255,
+                    ry + 9, name == null ? VisualColors.main() : color);
+            text(Integer.toString(channel), bx + bw + 6, ry + 1, WHITE, .59f);
+            if (name == null || !VisualColors.usesMain(name))
+                hit(COLOR_BAR, bx, ry + 1, bx + bw, ry + 15, mod, null,
+                        Integer.toString(i), false);
+        }
+    }
+    private void setColorBar(Hit hit, int mx) {
+        int channel = Integer.parseInt(hit.choice);
+        int amount = Math.max(0, Math.min(255,
+                (mx - hit.x1) * 255 / Math.max(1, hit.x2 - hit.x1)));
+        String name = hit.module == null ? null : hit.module.getName();
+        int color = name == null ? VisualColors.main() : VisualColors.custom(name);
+        int shift = 16 - channel * 8;
+        color = (color & ~(255 << shift)) | (amount << shift);
+        if (name == null) VisualColors.previewMain(color);
+        else VisualColors.previewCustom(name, color);
+    }
+    private void drawPopup(int mx, int my) {
+        List<BaseValue> vals = values(popup);
+        popupW = Math.min(270, w - SIDE - 36);
+        popupH = Math.min(h - 34, Math.max(225, 130 + cardHeight(vals)));
+        popupX = x + (w - popupW) / 2;
+        popupY = y + (h - popupH) / 2;
+        popupMaxScroll = Math.max(0, cardHeight(vals) - 41 - (popupH - 124));
+        popupScroll = Math.max(0, Math.min(popupScroll, popupMaxScroll));
+        Gui.drawRect(x + 4, y + 8, x + w - 4, y + h - 6, 0xB0000000);
+        frame(popupX, popupY, popupX + popupW, popupY + popupH);
+        text(fit(popup.getName() + " settings", popupW - 50, .72f),
+                popupX + 12, popupY + 9, WHITE, .72f);
+        gear(popupX + popupW - 19, popupY + 15, 6f, GRAY);
+        text("x", popupX + popupW - 34, popupY + 9, GRAY, .67f);
+        hits.clear();
+        hit(CLOSE, popupX + popupW - 42, popupY + 4,
+                popupX + popupW - 26, popupY + 23, popup, null, null, false);
+        drawColorEditor(popup, popupX + 12, popupY + 34, popupW - 24, mx, my, true);
+        int valueTop = popupY + 114;
+        int valueBottom = popupY + popupH - 10;
+        float pixelScaleX = mc.displayWidth * SCALE / Math.max(1f, width);
+        float pixelScaleY = mc.displayHeight * SCALE / Math.max(1f, height);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_SCISSOR_BIT);
+        try {
+            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+            GL11.glScissor(Math.round((popupX + 8) * pixelScaleX),
+                    Math.round(mc.displayHeight - valueBottom * pixelScaleY),
+                    Math.round((popupW - 16) * pixelScaleX),
+                    Math.round((valueBottom - valueTop) * pixelScaleY));
+            int row = valueTop - popupScroll;
+            for (int i = 0; i < vals.size(); i++) {
+                BaseValue val = vals.get(i);
+                if (val instanceof OptionValue) {
+                    int half = (popupW - 24) / 2;
+                    drawOption((OptionValue)val, popupX + 12, row, half, mx, my);
+                    if (i + 1 < vals.size() && vals.get(i + 1) instanceof OptionValue)
+                        drawOption((OptionValue)vals.get(++i), popupX + 12 + half,
+                                row, popupW - 24 - half, mx, my);
+                    row += 18;
+                } else if (val instanceof SliderValue) {
+                    drawSlider((SliderValue)val, popupX + 12, row, popupW - 24);
+                    row += 27;
+                } else if (val instanceof ModeValue) {
+                    drawMode((ModeValue)val, popupX + 12, row, popupW - 24);
+                    row += 29;
+                }
+            }
+            if (vals.isEmpty()) text("No other settings", popupX + 12,
+                    valueTop + 7, GRAY, .62f);
+        } finally {
+            GL11.glPopAttrib();
+        }
+    }
     private void drawDropdown(int mx, int my) {
         if (openMode == null || modeBox == null) return;
         String[] choices = openMode.getModes();
         if (choices == null || choices.length == 0) return;
         int wanted = Math.min(6, choices.length);
-        int below = Math.max(0, (bottom() - modeBox.y2) / 15);
-        int above = Math.max(0, (modeBox.y1 - top()) / 15);
+        int below = Math.max(0, ((popup == null ? bottom() : popupY + popupH - 10)
+                - modeBox.y2) / 15);
+        int above = Math.max(0, (modeBox.y1 - (popup == null ? top() : popupY + 114)) / 15);
         boolean down = below >= wanted || below >= above;
         int rows = Math.max(1, Math.min(wanted, down ? below : above));
         int py = down ? modeBox.y2 : modeBox.y1 - rows * 15;
@@ -489,9 +615,9 @@ public final class SkeetGridGui extends GuiScreen {
             boolean hover = mx >= modeBox.x1 && mx < modeBox.x2 && my >= ry && my < ry + 15;
             Gui.drawRect(modeBox.x1, ry, modeBox.x2, ry + 15,
                     hover ? 0xFF353535 : 0xFF202020);
-            if (active) Gui.drawRect(modeBox.x1, ry, modeBox.x1 + 2, ry + 15, BLUE);
+            if (active) Gui.drawRect(modeBox.x1, ry, modeBox.x1 + 2, ry + 15, VisualColors.main());
             text(fit(choice, modeBox.x2 - modeBox.x1 - 9, .63f),
-                    modeBox.x1 + 5, ry + 3, active ? BLUE : WHITE, .63f);
+                    modeBox.x1 + 5, ry + 3, active ? VisualColors.main() : WHITE, .63f);
             hit(CHOICE, modeBox.x1, ry, modeBox.x2, ry + 15,
                     null, openMode, choice, false);
         }
@@ -517,10 +643,15 @@ public final class SkeetGridGui extends GuiScreen {
                 }
             }
         }
-        if (button == 0 && mx >= x && mx < x + w && my >= y && my < y + 16) {
+        if (popup != null && (mx < popupX || mx >= popupX + popupW
+                || my < popupY || my >= popupY + popupH)) {
+            popup = null; openMode = null; return;
+        }
+        if (popup == null && button == 0 && mx >= x && mx < x + w
+                && my >= y && my < y + 16) {
             dragging = true; dx = mx - x; dy = my - y; openMode = null; return;
         }
-        if (mx >= x + 5 && mx < x + SIDE + 1) {
+        if (popup == null && mx >= x + 5 && mx < x + SIDE + 1) {
             for (int i = 0; i <= tabs.size(); i++) {
                 if (my >= tabY(i) && my < tabY(i) + tabStep() - 2) {
                     settings = i == tabs.size();
@@ -533,12 +664,26 @@ public final class SkeetGridGui extends GuiScreen {
         for (int i = hits.size() - 1; i >= 0; i--) {
             Hit hit = hits.get(i);
             if (!hit.contains(mx, my)) continue;
+            if (hit.kind == CLOSE && button == 0) {
+                popup = null; openMode = null; return;
+            }
+            if (hit.kind == GEAR && button == 0) {
+                popup = hit.module; popupScroll = 0; openMode = null; return;
+            }
             if (hit.kind == MODULE) {
                 if (button == 2) { binding = hit.module; waitingForBind = true; }
                 else if (button == 0 || button == 1) { hit.module.toggle(); ModuleManager.save(); }
                 openMode = null; return;
             }
             if (button != 0) continue;
+            if (hit.kind == COLOR_TOGGLE) {
+                String name = hit.module.getName();
+                VisualColors.setUsesMain(name, !VisualColors.usesMain(name));
+                return;
+            }
+            if (hit.kind == COLOR_BAR) {
+                draggingColor = hit; setColorBar(hit, mx); return;
+            }
             if (hit.kind == FONT) {
                 RuinFonts.family = RuinFonts.VANILLA.equals(RuinFonts.family)
                         ? "Arial" : RuinFonts.VANILLA;
@@ -566,6 +711,17 @@ public final class SkeetGridGui extends GuiScreen {
         int mx = (int)((Mouse.getEventX() * width / (float)mc.displayWidth) / SCALE);
         int my = (int)((height - Mouse.getEventY() * height / (float)mc.displayHeight - 1) / SCALE);
         int move = wheel > 0 ? -1 : 1;
+        if (popup != null && openMode != null && modeBox != null) {
+            modeScroll = Math.max(0, Math.min(modeScroll + move,
+                    Math.max(0, openMode.getModes().length - dropdownRows)));
+            return;
+        }
+        if (popup != null) {
+            if (mx >= popupX && mx < popupX + popupW && my >= popupY
+                    && my < popupY + popupH)
+                popupScroll = Math.max(0, Math.min(popupMaxScroll, popupScroll + move * 30));
+            return;
+        }
         if (openMode != null && modeBox != null) {
             modeScroll = Math.max(0, Math.min(modeScroll + move,
                     Math.max(0, openMode.getModes().length - dropdownRows)));
@@ -580,6 +736,11 @@ public final class SkeetGridGui extends GuiScreen {
         }
     }
     @Override protected void keyTyped(char ch, int key) throws IOException {
+        if (popup != null && key == Keyboard.KEY_ESCAPE) {
+            if (openMode != null) openMode = null;
+            else popup = null;
+            return;
+        }
         if (openMode != null && key == Keyboard.KEY_ESCAPE) { openMode = null; return; }
         if (waitingForBind && binding != null) {
             if (key == Keyboard.KEY_BACK || key == Keyboard.KEY_DELETE) binding.setBind("");
@@ -590,6 +751,7 @@ public final class SkeetGridGui extends GuiScreen {
         super.keyTyped(ch, key);
     }
     @Override public void onGuiClosed() {
+        if (draggingColor != null) VisualColors.flush();
         BaseModule gui = ModuleManager.getMod("GUI");
         if (gui.isEnabled()) gui.setEnabled(false);
         ModuleManager.save();

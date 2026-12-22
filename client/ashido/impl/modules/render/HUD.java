@@ -16,6 +16,7 @@ import org.lwjgl.opengl.GL11;
 import client.ashido.base.Client;
 import client.ashido.base.render.ui.clickgui.util.GuiRender;
 import client.ashido.base.render.ui.clickgui.util.Theme;
+import client.ashido.base.render.ui.clickgui.VisualColors;
 import client.ashido.base.event.EventImpl;
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.module.ModuleManager;
@@ -297,7 +298,7 @@ public class HUD extends BaseModule
         // One shared, font-metric-driven width keeps both left panels aligned.
         final boolean classic = "Classic".equals(style.getMode());
         final boolean exhibition = "Exhibition".equals(style.getMode());
-        final int accent = exhibition ? 0xFF25B8E2 : Theme.ACCENT_A;
+        final int accent = exhibition ? 0xFF25B8E2 : VisualColors.color("HUD");
         if (classic) {
         final String time = getTime();
         final String coords = (int) mc.thePlayer.posX + ", "
@@ -346,7 +347,7 @@ public class HUD extends BaseModule
             RuinFonts.ui().drawStringWithShadow(soulText, soulX + 11f, soulY + 6f, 0xFFFFFFFF);
         }
         if (Speed.notification == true && !noti.hasReached(4500)) {
-        	drawHudPanel(var3 - 200f, var4 - 145f, 170f, 20f, Theme.ACCENT_A);
+            drawHudPanel(var3 - 200f, var4 - 145f, 170f, 20f, VisualColors.color("HUD"));
         	RuinFonts.ui().drawStringWithShadow("Speed toggled Due to flagging" ,var3 - 195, var4 - 140, -1 + ColorUtils.getDarkRed());
         } else if (noti.delay(4500)) {
         	Speed.notification = false;
@@ -354,7 +355,7 @@ public class HUD extends BaseModule
         	
         }
         if (Speed.warning == true && !notiwarn.hasReached(3000)&& Speed.notification == false) {
-        	drawHudPanel(var3 - 200f, var4 - 145f, 170f, 20f, Theme.ACCENT_A);
+            drawHudPanel(var3 - 200f, var4 - 145f, 170f, 20f, VisualColors.color("HUD"));
         	RuinFonts.ui().drawStringWithShadow("Warning Speed Flagging" ,var3 - 195, var4 - 140, -1 + ColorUtils.getLightRed());
         } else if (notiwarn.delay(3000)) {
         	Speed.warning = false;
@@ -362,7 +363,7 @@ public class HUD extends BaseModule
         	
         }
         if (Fly.notification == true && !fnoti.hasReached(4500)) {
-        	drawHudPanel(var3 - 200f, var4 - 145f, 170f, 20f, Theme.ACCENT_A);
+            drawHudPanel(var3 - 200f, var4 - 145f, 170f, 20f, VisualColors.color("HUD"));
         	RuinFonts.ui().drawStringWithShadow("Fly toggled Due to flagging" ,var3 - 195, var4 - 140, -1 + ColorUtils.getDarkRed());
         } else if (fnoti.delay(4500)) {
         	Fly.notification = false;
@@ -370,7 +371,7 @@ public class HUD extends BaseModule
         	
         }
         if (Fly.warning == true && !fnotiwarn.hasReached(3000)&& Fly.notification == false) {
-        	drawHudPanel(var3 - 200f, var4 - 145f, 170f, 20f, Theme.ACCENT_A);
+            drawHudPanel(var3 - 200f, var4 - 145f, 170f, 20f, VisualColors.color("HUD"));
         	RuinFonts.ui().drawStringWithShadow("Warning Fly Flagging" ,var3 - 195, var4 - 140, -1 + ColorUtils.getLightRed());
         } else if (fnotiwarn.delay(3000)) {
         	Fly.warning = false;
@@ -443,7 +444,7 @@ public class HUD extends BaseModule
     }
 
     static int arrayBorderColor(final float wave) {
-        return GuiRender.lerp(Theme.ACCENT_A, 0xFFE49CFF, wave);
+        return GuiRender.lerp(VisualColors.color("HUD"), 0xFFE49CFF, wave);
     }
 
     /**
@@ -648,7 +649,7 @@ public class HUD extends BaseModule
             final float rowW = textWidth + 19f;
             final float x = screenWidth - rowW - 5f;
             final float y = screenHeight - 20f - offset * 21f;
-            drawHudPanel(x, y, rowW, 18f, Theme.ACCENT_A);
+            drawHudPanel(x, y, rowW, 18f, VisualColors.color("HUD"));
             RuinFonts.ui().drawStringWithShadow(display, x + 9f, y + 5f,
                     color == Integer.MIN_VALUE ? 0xFFF4EFFF : color);
             ++offset;

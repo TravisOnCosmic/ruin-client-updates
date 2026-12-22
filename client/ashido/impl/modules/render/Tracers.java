@@ -3,6 +3,7 @@ package client.ashido.impl.modules.render;
 import org.lwjgl.opengl.GL11;
 
 import client.ashido.base.event.EventImpl;
+import client.ashido.base.render.ui.clickgui.VisualColors;
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.utilities.RenderUtils;
 import client.ashido.base.value.types.OptionValue;
@@ -14,7 +15,7 @@ import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityBat;
 import net.minecraft.entity.player.EntityPlayer;
 
-/** Distance-colored tracers for enabled target types. */
+/** Color-customizable tracers for enabled target types. */
 public class Tracers extends BaseModule {
 
     private static final OptionValue bats = new OptionValue("Bats", false);
@@ -50,7 +51,6 @@ public class Tracers extends BaseModule {
                 continue;
             }
 
-            final float distance = mc.thePlayer.getDistanceToEntity(entity);
             final double x = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * partialTicks
                     - mc.getRenderManager().renderPosX;
             final double y = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * partialTicks
@@ -63,15 +63,9 @@ public class Tracers extends BaseModule {
             GL11.glHint(GL11.GL_LINE_SMOOTH_HINT, GL11.GL_NICEST);
             GL11.glLineWidth(2.0F);
 
-            // Distance mode is always active: red close up, yellow in the
-            // middle, then green at a distance (valid OpenGL color range).
-            if (distance <= 5.0F) {
-                GL11.glColor4f(1.0F, 0.0F, 0.0F, 0.7F);
-            } else if (distance < 40.0F) {
-                GL11.glColor4f(1.0F, (distance - 5.0F) / 35.0F, 0.0F, 0.7F);
-            } else {
-                GL11.glColor4f(0.0F, 1.0F, 0.0F, 0.7F);
-            }
+            final int color = VisualColors.color("Tracers");
+            GL11.glColor4f(((color >> 16) & 255) / 255f,
+                    ((color >> 8) & 255) / 255f, (color & 255) / 255f, .7f);
 
             GL11.glBegin(GL11.GL_LINES);
             GL11.glVertex3d(0.0D, mc.thePlayer.getEyeHeight(), 0.0D);

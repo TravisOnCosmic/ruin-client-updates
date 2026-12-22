@@ -3,6 +3,7 @@ package client.ashido.impl.modules.render;
 import org.lwjgl.opengl.GL11;
 
 import client.ashido.base.event.EventImpl;
+import client.ashido.base.render.ui.clickgui.VisualColors;
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.utilities.RenderUtils;
 import client.ashido.impl.events.RenderEvent;
@@ -76,7 +77,7 @@ public class StorageESP extends BaseModule {
 		pre3D();
 		GlStateManager.disableDepth();
 		mc.entityRenderer.setupCameraTransform(mc.timer.renderPartialTicks, 2);
-		int col = HUD.getRainbow(-6500, -15);
+		int col = VisualColors.color("StorageESP");
         float red2 = (col >> 16 & 255) / 255.0F;
         float green2 = (col >> 8 & 255) / 255.0F;
         float blue2 = (col & 255) / 255.0F;
