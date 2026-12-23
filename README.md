@@ -17,6 +17,13 @@ Replace `app/RuinLauncher.jar` with the copy in this repository and ensure
 `app/update-url.txt` matches `launcher/update-url.txt`. Client updates then
 download automatically when Launch Client is clicked.
 
+The share ZIP includes the Minecraft 1.8 assets under `app/assets/`, next to
+the client JAR. The launcher uses that bundled directory when present and
+falls back to the Minecraft installation's assets otherwise. Run
+`launcher/build-share.ps1` in the source workspace to rebuild the ZIP from a
+local Minecraft 1.8 asset installation. The asset files are not committed to
+this source and update repository.
+
 To publish a new build, run `launcher/publish-release.ps1` from the source
 workspace after rebuilding `dist/bundle/RuinClient.jar`. The script commits a
 new release only when the JAR hash has changed, then pushes it if an `origin`

@@ -156,11 +156,13 @@ public final class CosmicRuinLauncher {
             throw new IllegalArgumentException("Enter a Minecraft player name (3–16 letters, numbers or underscores).");
         Path libs = base.resolve("libs");
         Path natives = base.resolve("natives");
-        Path assets = game.resolve("assets");
+        Path assets = base.resolve("assets");
+        if (!Files.isRegularFile(assets.resolve("indexes").resolve("1.8.json")))
+            assets = game.resolve("assets");
         if (!Files.isRegularFile(client) || !Files.isDirectory(libs) || !Files.isDirectory(natives))
             throw new IllegalStateException("Client files are missing from the launcher folder.");
         if (!Files.isRegularFile(assets.resolve("indexes").resolve("1.8.json")))
-            throw new IllegalStateException("Minecraft 1.8 assets are missing. Install/run Minecraft 1.8.9 once first.");
+            throw new IllegalStateException("Minecraft 1.8 assets are missing from the launcher and Minecraft folder.");
         Path java = Paths.get(System.getProperty("java.home"), "bin", "javaw.exe");
         if (!Files.isRegularFile(java)) java = Paths.get(System.getProperty("java.home"), "bin", "java.exe");
         if (!Files.isRegularFile(java)) throw new IllegalStateException("Java runtime was not found.");
