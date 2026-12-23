@@ -24,7 +24,7 @@ falls back to the Minecraft installation's assets otherwise. Run
 local Minecraft 1.8 asset installation. The asset files are not committed to
 this source and update repository.
 
-The Skeet click GUI has Friends and Configs entries in its sidebar. Configs
+The Skeet click GUI has Friends and Configs pages inside its sidebar panel. Configs
 save to `Ruin/Configs/<name>.ruinconfig` in the selected Minecraft folder. One
 file contains module settings, HUD positions and labels, visual colors, GUI
 theme, and font settings. Copy that file to another installation and use

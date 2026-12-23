@@ -1,10 +1,14 @@
 package client.ashido.base.render.ui.clickgui;
 
+import java.awt.Desktop;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -12,7 +16,10 @@ import org.lwjgl.opengl.GL11;
 
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.module.ModuleManager;
+import client.ashido.base.config.ConfigManager;
 import client.ashido.base.render.ui.clickgui.util.Theme;
+import client.ashido.base.target.Friend;
+import client.ashido.base.target.Targets;
 import client.ashido.base.utilities.RuinFonts;
 import client.ashido.base.value.BaseValue;
 import client.ashido.base.value.types.ModeValue;
@@ -31,6 +38,7 @@ public final class SkeetGridGui extends GuiScreen {
     private static final int GRAY = 0xFF888888;
     private static final int MODULE = 1, OPTION = 2, MODE = 3, SLIDER = 4, FONT = 5, CHOICE = 6;
     private static final int GEAR = 7, CLOSE = 8, COLOR_TOGGLE = 9, COLOR_BAR = 10, HUD_EDITOR = 11;
+    private static final int EXTRA_FIELD = 12, EXTRA_ROW = 13, EXTRA_ACTION = 14;
     private static final String[] SETTINGS = {
             "Brightness", "AntiEffects", "Animations", "Waypoints", "Block Outlines", "Item Physics"
     };
@@ -61,6 +69,9 @@ public final class SkeetGridGui extends GuiScreen {
     private ModeValue openMode;
     private BaseModule popup;
     private int popupX, popupY, popupW, popupH, popupScroll, popupMaxScroll;
+    private int extraPage, extraSelected = -1, extraScroll, focusedField;
+    private String friendName = "", friendAlias = "", configName = "";
+    private String extraStatus = "";
 
     public SkeetGridGui() {
         VisualColors.load();
@@ -300,7 +311,9 @@ public final class SkeetGridGui extends GuiScreen {
         for (int i = 0; i <= tabs.size() + 2; i++) {
             int sy = tabY(i), sy2 = sy + tabStep() - 2;
             boolean active = i == tabs.size() ? settings
-                    : i < tabs.size() && !settings && tabs.get(i) == tab;
+                    : i == tabs.size() + 1 ? extraPage == 1
+                    : i == tabs.size() + 2 ? extraPage == 2
+                    : extraPage == 0 && !settings && tabs.get(i) == tab;
             boolean hover = mx >= x + 5 && mx < x + SIDE && my >= sy && my < sy2;
             if (active) {
                 Gui.drawRect(x + 6, sy, x + SIDE, sy2, 0xFF070707);
@@ -343,6 +356,157 @@ public final class SkeetGridGui extends GuiScreen {
         sidebar(mx, my);
     }
 
+    private void extraField(String label, String value, int field, int px, int py, int pw) {
+        text(label, px + 2, py - 12, GRAY, .62f);
+        frame(px, py, px + pw, py + 23);
+        text(fit(value + (focusedField == field ? "_" : ""), pw - 14, .65f),
+                px + 7, py + 6, WHITE, .65f);
+        hit(EXTRA_FIELD, px, py, px + pw, py + 23, null, null,
+                Integer.toString(field), false);
+    }
+
+    private void extraButton(String label, String action, int px, int py, int pw, int mx, int my) {
+        frame(px, py, px + pw, py + 23);
+        if (mx >= px && mx < px + pw && my >= py && my < py + 23)
+            Gui.drawRect(px + 2, py + 2, px + pw - 2, py + 21, 0xFF292929);
+        text(fit(label, pw - 12, .64f), px + 7, py + 6, WHITE, .64f);
+        hit(EXTRA_ACTION, px, py, px + pw, py + 23, null, null, action, false);
+    }
+
+    private int extraListTop() { return top() + 111; }
+    private int extraVisibleRows() { return Math.max(1, (bottom() - extraListTop() - 8) / 24); }
+
+    private void drawExtra(int mx, int my) {
+        int px = left(), pw = right() - left(), rowTop = extraListTop();
+        frame(px, top() + 4, right(), bottom());
+        if (extraPage == 1) {
+            int fieldWidth = (pw - 30) / 2;
+            extraField("Minecraft name", friendName, 1, px + 10, top() + 25, fieldWidth);
+            extraField("Alias (optional)", friendAlias, 2,
+                    px + 20 + fieldWidth, top() + 25, fieldWidth);
+            extraButton("Add friend", "friend-add", px + 10, top() + 59, 112, mx, my);
+            extraButton("Remove selected", "friend-remove", px + 128, top() + 59, 135, mx, my);
+        } else {
+            extraField("Config name", configName, 3, px + 10, top() + 25,
+                    Math.min(260, pw - 20));
+            int bw = (pw - 20 - 4 * 6) / 5;
+            String[] labels = { "Save", "Load", "Delete", "Import", "Open folder" };
+            String[] actions = { "config-save", "config-load", "config-delete",
+                    "config-import", "config-folder" };
+            for (int i = 0; i < labels.length; i++)
+                extraButton(labels[i], actions[i], px + 10 + i * (bw + 6),
+                        top() + 59, bw, mx, my);
+        }
+        text(extraPage == 1 ? "Friends" : "Saved configs (.ruinconfig)",
+                px + 11, top() + 96, WHITE, .68f);
+        List<String> names = new ArrayList<String>();
+        if (extraPage == 1) for (Friend friend : Targets.getFriends()) names.add(friend.getName());
+        else names.addAll(ConfigManager.names());
+        int maxScroll = Math.max(0, names.size() - extraVisibleRows());
+        extraScroll = Math.max(0, Math.min(extraScroll, maxScroll));
+        if (extraSelected >= names.size()) extraSelected = -1;
+        if (names.isEmpty()) text(extraPage == 1 ? "No friends added" : "No configs saved",
+                px + 12, rowTop + 8, GRAY, .63f);
+        for (int row = 0; row < extraVisibleRows() && row + extraScroll < names.size(); row++) {
+            int index = row + extraScroll, ry = rowTop + row * 24;
+            frame(px + 10, ry, right() - 10, ry + 22);
+            if (index == extraSelected || mx >= px + 10 && mx < right() - 10
+                    && my >= ry && my < ry + 22)
+                Gui.drawRect(px + 12, ry + 2, right() - 12, ry + 20,
+                        index == extraSelected ? 0xFF303030 : 0xFF252525);
+            if (index == extraSelected)
+                Gui.drawRect(px + 11, ry + 2, px + 13, ry + 20, VisualColors.main());
+            text(fit(names.get(index), pw / 2 - 20, .66f), px + 19, ry + 6, WHITE, .66f);
+            if (extraPage == 1) {
+                Friend friend = Targets.getFriends().get(index);
+                if (!friend.getAlias().equals(friend.getName()))
+                    text(fit(friend.getAlias(), pw / 2 - 20, .61f),
+                            px + pw / 2, ry + 6, GRAY, .61f);
+            }
+            hit(EXTRA_ROW, px + 10, ry, right() - 10, ry + 22,
+                    null, null, Integer.toString(index), false);
+        }
+        if (maxScroll > 0) {
+            int track = extraVisibleRows() * 24, thumb = Math.max(14,
+                    track * extraVisibleRows() / names.size());
+            int sy = rowTop + (track - thumb) * extraScroll / maxScroll;
+            Gui.drawRect(right() - 7, sy, right() - 4, sy + thumb, VisualColors.main());
+        }
+        frame(px, tray(), right(), y + h - 15);
+        text(fit(extraStatus.isEmpty()
+                ? extraPage == 1 ? "Add or select a friend above."
+                    : "Save, load or import a config. Open the folder to share one file."
+                : extraStatus, pw - 20, .62f), px + 10, tray() + 15, GRAY, .62f);
+    }
+
+    private void selectExtra(int index) {
+        extraSelected = index;
+        focusedField = 0;
+        if (extraPage == 1) {
+            if (index >= 0 && index < Targets.getFriends().size()) {
+                Friend friend = Targets.getFriends().get(index);
+                friendName = friend.getName();
+                friendAlias = friend.getAlias();
+            }
+        } else {
+            List<String> names = ConfigManager.names();
+            if (index >= 0 && index < names.size()) configName = names.get(index);
+        }
+    }
+
+    private void performExtra(String action) {
+        try {
+            if ("friend-add".equals(action)) {
+                String name = friendName.trim(), alias = friendAlias.trim();
+                if (!name.matches("[A-Za-z0-9_]{3,16}")) {
+                    extraStatus = "Enter a Minecraft name with 3-16 letters, numbers or underscores.";
+                    return;
+                }
+                if (Targets.isFriend(name)) Targets.removeFriend(name);
+                Targets.addFriend(name, alias.isEmpty() ? name : alias);
+                Targets.save();
+                extraSelected = -1;
+                extraStatus = "Added " + name + ".";
+            } else if ("friend-remove".equals(action)) {
+                if (extraSelected < 0 || extraSelected >= Targets.getFriends().size()) return;
+                String name = Targets.getFriends().get(extraSelected).getName();
+                Targets.removeFriend(name);
+                Targets.save();
+                extraSelected = -1;
+                extraStatus = "Removed " + name + ".";
+            } else if ("config-save".equals(action)) {
+                String name = configName.trim();
+                ConfigManager.save(name);
+                extraSelected = ConfigManager.names().indexOf(name);
+                extraStatus = "Saved " + name + ".ruinconfig";
+            } else if ("config-load".equals(action)) {
+                List<String> names = ConfigManager.names();
+                if (extraSelected < 0 || extraSelected >= names.size()) return;
+                ConfigManager.load(names.get(extraSelected));
+                extraStatus = "Loaded " + names.get(extraSelected) + ".";
+            } else if ("config-delete".equals(action)) {
+                List<String> names = ConfigManager.names();
+                if (extraSelected < 0 || extraSelected >= names.size()) return;
+                ConfigManager.delete(names.get(extraSelected));
+                extraSelected = -1;
+                extraStatus = "Config deleted.";
+            } else if ("config-import".equals(action)) {
+                JFileChooser chooser = new JFileChooser(ConfigManager.directory());
+                chooser.setFileFilter(new FileNameExtensionFilter("Ruin config (*.ruinconfig)", "ruinconfig"));
+                if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+                    String imported = ConfigManager.importFile(chooser.getSelectedFile()).getName();
+                    extraStatus = "Imported " + imported + ". Select it and click Load.";
+                }
+                mc.mouseHelper.ungrabMouseCursor();
+            } else if ("config-folder".equals(action)) {
+                if (Desktop.isDesktopSupported()) Desktop.getDesktop().open(ConfigManager.directory());
+                else extraStatus = "Configs: " + ConfigManager.directory().getAbsolutePath();
+            }
+        } catch (Exception error) {
+            extraStatus = "Error: " + error.getMessage();
+        }
+    }
+
     @Override public void drawScreen(int mx, int my, float partialTicks) {
         drawDefaultBackground();
         mx = (int)(mx / SCALE);
@@ -365,9 +529,11 @@ public final class SkeetGridGui extends GuiScreen {
         hits.clear();
         modeBox = null;
         shell(mx, my);
-        String heading = settings ? "Settings" : tab == BaseModule.Type.EXPLOIT ? "Misc"
+        String heading = extraPage == 1 ? "Friends" : extraPage == 2 ? "Configs"
+                : settings ? "Settings" : tab == BaseModule.Type.EXPLOIT ? "Misc"
                 : tab.name().substring(0, 1) + tab.name().substring(1).toLowerCase(Locale.ROOT);
         text(heading, left() + 2, y + 19, WHITE, .72f);
+        if (extraPage != 0) { drawExtra(mx, my); return; }
         if (!settings && tab == BaseModule.Type.HUD) {
             frame(right() - 112, y + 14, right(), y + 36);
             text("Edit HUD", right() - 93, y + 20, WHITE, .66f);
@@ -688,14 +854,27 @@ public final class SkeetGridGui extends GuiScreen {
         if (popup == null && mx >= x + 5 && mx < x + SIDE + 1) {
             for (int i = 0; i <= tabs.size() + 2; i++) {
                 if (my >= tabY(i) && my < tabY(i) + tabStep() - 2) {
-                    if (i == tabs.size() + 1) { mc.displayGuiScreen(new GuiFriendsTab(this)); return; }
-                    if (i == tabs.size() + 2) { mc.displayGuiScreen(new GuiConfigsTab(this)); return; }
+                    extraPage = i == tabs.size() + 1 ? 1 : i == tabs.size() + 2 ? 2 : 0;
                     settings = i == tabs.size();
-                    if (!settings) tab = tabs.get(i);
+                    if (i < tabs.size()) tab = tabs.get(i);
                     scroll = bareScroll = modeScroll = 0;
-                    openMode = null; waitingForBind = false; return;
+                    extraScroll = 0; extraSelected = -1; focusedField = 0;
+                    extraStatus = "";
+                    popup = null; openMode = null; waitingForBind = false; return;
                 }
             }
+        }
+        if (extraPage != 0) {
+            if (button == 0) for (int i = hits.size() - 1; i >= 0; i--) {
+                Hit hit = hits.get(i);
+                if (!hit.contains(mx, my)) continue;
+                if (hit.kind == EXTRA_FIELD) focusedField = Integer.parseInt(hit.choice);
+                else if (hit.kind == EXTRA_ROW) selectExtra(Integer.parseInt(hit.choice));
+                else if (hit.kind == EXTRA_ACTION) performExtra(hit.choice);
+                return;
+            }
+            focusedField = 0;
+            return;
         }
         for (int i = hits.size() - 1; i >= 0; i--) {
             Hit hit = hits.get(i);
@@ -750,6 +929,12 @@ public final class SkeetGridGui extends GuiScreen {
         int mx = (int)((Mouse.getEventX() * width / (float)mc.displayWidth) / SCALE);
         int my = (int)((height - Mouse.getEventY() * height / (float)mc.displayHeight - 1) / SCALE);
         int move = wheel > 0 ? -1 : 1;
+        if (extraPage != 0) {
+            int count = extraPage == 1 ? Targets.getFriends().size() : ConfigManager.names().size();
+            extraScroll = Math.max(0, Math.min(extraScroll + move,
+                    Math.max(0, count - extraVisibleRows())));
+            return;
+        }
         if (popup != null && openMode != null && modeBox != null) {
             modeScroll = Math.max(0, Math.min(modeScroll + move,
                     Math.max(0, openMode.getModes().length - dropdownRows)));
@@ -775,6 +960,26 @@ public final class SkeetGridGui extends GuiScreen {
         }
     }
     @Override protected void keyTyped(char ch, int key) throws IOException {
+        if (extraPage != 0 && focusedField != 0 && key != Keyboard.KEY_ESCAPE) {
+            if (key == Keyboard.KEY_RETURN || key == Keyboard.KEY_NUMPADENTER) {
+                performExtra(extraPage == 1 ? "friend-add" : "config-save");
+                focusedField = 0;
+                return;
+            }
+            String current = focusedField == 1 ? friendName
+                    : focusedField == 2 ? friendAlias : configName;
+            int limit = focusedField == 1 ? 16 : 32;
+            if (key == Keyboard.KEY_BACK && !current.isEmpty())
+                current = current.substring(0, current.length() - 1);
+            else if (current.length() < limit && ((ch >= 'A' && ch <= 'Z')
+                    || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')
+                    || ch == '_' || focusedField != 1 && (ch == ' ' || ch == '-')))
+                current += ch;
+            if (focusedField == 1) friendName = current;
+            else if (focusedField == 2) friendAlias = current;
+            else configName = current;
+            return;
+        }
         if (popup != null && key == Keyboard.KEY_ESCAPE) {
             if (openMode != null) openMode = null;
             else popup = null;
