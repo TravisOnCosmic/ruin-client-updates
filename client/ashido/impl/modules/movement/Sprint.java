@@ -26,12 +26,11 @@ public class Sprint extends BaseModule {
 	public static ModeValue mode = new ModeValue("Mode", new String[] {"Legit", "Omni"}, "Legit");
 	public static OptionValue infinite = new OptionValue("Infinite", false);
 
-	/** Only local, permitted flight responds to the held sprint key. */
+	/** Boost the local player's ordinary creative or server-granted flight. */
 	private static boolean flyBoostActive(EntityPlayer player) {
 		return instance != null && instance.isEnabled() && flyBoost.getValue()
 				&& player != null && player == mc.thePlayer
-				&& player.capabilities.allowFlying && player.capabilities.isFlying
-				&& mc.gameSettings.keyBindSprint.isKeyDown();
+				&& player.capabilities.allowFlying && player.capabilities.isFlying;
 	}
 
 	public static float flyBoostMultiplier(EntityPlayer player) {
