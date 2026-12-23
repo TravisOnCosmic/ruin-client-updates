@@ -30,18 +30,23 @@ public class GuiIngameMenu extends GuiScreen
         this.field_146445_a = 0;
         this.buttonList.clear();
         if (cosmicMenu()) {
-            int left = this.width / 2 - 107;
-            int top = Math.max(30, this.height / 2 - 106);
-            this.buttonList.add(new CosmicButton(4, left, top + 31, 214, "BACK TO GAME"));
-            this.buttonList.add(new CosmicButton(5, left, top + 57, 105, "ACHIEVEMENTS"));
-            this.buttonList.add(new CosmicButton(6, left + 109, top + 57, 105, "STATISTICS"));
-            this.buttonList.add(new CosmicButton(0, left, top + 83, 105, "OPTIONS"));
-            GuiButton lan = new CosmicButton(7, left + 109, top + 83, 105, "OPEN TO LAN");
+            int left = this.width / 2 - 100;
+            int top = this.height / 4 - 16;
+            this.buttonList.add(new CosmicButton(4, left, top + 24, 200,
+                    I18n.format("menu.returnToGame", new Object[0])));
+            this.buttonList.add(new CosmicButton(5, left, top + 48, 98,
+                    I18n.format("gui.achievements", new Object[0])));
+            this.buttonList.add(new CosmicButton(6, left + 102, top + 48, 98,
+                    I18n.format("gui.stats", new Object[0])));
+            this.buttonList.add(new CosmicButton(0, left, top + 96, 98,
+                    I18n.format("menu.options", new Object[0])));
+            GuiButton lan = new CosmicButton(7, left + 102, top + 96, 98,
+                    I18n.format("menu.shareToLan", new Object[0]));
             lan.enabled = this.mc.isSingleplayer() && !this.mc.getIntegratedServer().getPublic();
             this.buttonList.add(lan);
-            this.buttonList.add(new CosmicButton(8, left, top + 109, 214, "COSMIC CLIENT SETTINGS"));
-            this.buttonList.add(new CosmicButton(1, left, top + 135, 214,
-                    this.mc.isIntegratedServerRunning() ? "SAVE AND QUIT TO TITLE" : "DISCONNECT"));
+            this.buttonList.add(new CosmicButton(8, left, top + 120, 200, "Cosmic Client Settings"));
+            this.buttonList.add(new CosmicButton(1, left, top + 144, 200,
+                    this.mc.isIntegratedServerRunning() ? "Save and Quit to Title" : "Disconnect"));
             return;
         }
         int i = -16;
@@ -137,15 +142,8 @@ public class GuiIngameMenu extends GuiScreen
     {
         this.drawDefaultBackground();
         if (cosmicMenu()) {
-            int left = this.width / 2 - 118;
-            int top = Math.max(30, this.height / 2 - 106);
-            Gui.drawRect(left, top - 31, left + 236, top + 169, 0xDE0B0A19);
-            Gui.drawRect(left, top - 31, left + 236, top - 29, 0xFF8C60DB);
-            Gui.drawRect(left, top - 28, left + 236, top - 27, 0xFF54D6E7);
-            this.drawCenteredString(this.fontRendererObj, "COSMIC CLIENT",
-                    this.width / 2, top - 20, 0xFFEDE9FF);
-            this.drawCenteredString(this.fontRendererObj, "2.7.10.bc85b",
-                    this.width / 2, top - 8, 0xFFAAA4C4);
+            this.drawCenteredString(this.fontRendererObj, "Game menu",
+                    this.width / 2, 40, 0xFFE6E4EA);
             super.drawScreen(mouseX, mouseY, partialTicks);
             return;
         }
@@ -162,14 +160,23 @@ public class GuiIngameMenu extends GuiScreen
             if (!visible) return;
             hovered = mouseX >= xPosition && mouseX < xPosition + width
                     && mouseY >= yPosition && mouseY < yPosition + height;
-            Gui.drawRect(xPosition, yPosition, xPosition + width, yPosition + height,
-                    !enabled ? 0x88202028 : hovered ? 0xDD38304F : 0xC9181628);
-            Gui.drawRect(xPosition + width - 4, yPosition,
-                    xPosition + width, yPosition + height,
-                    !enabled ? 0xFF555262 : hovered ? 0xFFA4F6FA : 0xFF5DDDE4);
+            int fill = !enabled ? 0xAE111018 : hovered ? 0xE92D2939 : 0xDA16151D;
+            int edge = !enabled ? 0xFF282632 : hovered ? 0xFF655A7A : 0xFF35313E;
+            // Cosmic's buttons have a low slanted left edge and a thin bevel.
+            for (int row = 0; row < height; row++) {
+                int inset = row < 4 ? 0 : Math.min(7, row - 4);
+                Gui.drawRect(xPosition + inset, yPosition + row,
+                        xPosition + width, yPosition + row + 1,
+                        row == 0 || row == height - 1 ? edge : fill);
+            }
+            Gui.drawRect(xPosition + 2, yPosition + 1,
+                    xPosition + width - 1, yPosition + 2,
+                    hovered ? 0xFF77708B : 0xFF47424F);
+            Gui.drawRect(xPosition + width - 1, yPosition + 1,
+                    xPosition + width, yPosition + height - 1, 0xFF0D0C13);
             this.drawCenteredString(mc.fontRendererObj, displayString,
-                    xPosition + width / 2, yPosition + 7,
-                    !enabled ? 0xFF777586 : 0xFFFFFFFF);
+                    xPosition + width / 2, yPosition + 6,
+                    !enabled ? 0xFF77737D : hovered ? 0xFFFFFFFF : 0xFFE7E4E9);
         }
     }
 }
