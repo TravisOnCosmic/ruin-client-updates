@@ -59,6 +59,14 @@ public class MicrosoftLogin {
 	// 1. Entry Point: Triggers the browser login, gets a token, and updates the
 	// game session.
 	public static void authenticate() {
+		authenticate(null);
+	}
+
+	public static void authenticate(Consumer<SessionInfo> onSuccess) {
+		authenticate(onSuccess, null);
+	}
+
+	public static void authenticate(Consumer<SessionInfo> onSuccess, Consumer<String> onFailure) {
 		authorizeUser(refreshToken -> {
 			System.out.println("Acquired Microsoft authorization. Logging in...");
 			SessionInfo session = login(refreshToken);
@@ -68,17 +76,20 @@ public class MicrosoftLogin {
 					Session authenticated = new Session(session.username, session.uuid, session.mcToken, "mojang");
 					authenticated.setRefreshToken(session.newRefreshToken);
 					Minecraft.getMinecraft().session = authenticated;
+					if (onSuccess != null) onSuccess.accept(session);
 					System.out.println("Login Successful: " + session.username);
 				});
 			} else {
 				System.err.println("Login Failed.");
+				if (onFailure != null)
+					Minecraft.getMinecraft().addScheduledTask(() -> onFailure.accept("Microsoft login failed."));
 			}
-		});
+		}, onFailure);
 	}
 
 	// 2. Browser Interaction: Spins up a temp server and opens the Microsoft login
 	// page.
-	private static void authorizeUser(Consumer<String> callback) {
+	private static void authorizeUser(Consumer<String> callback, Consumer<String> onFailure) {
 		try {
 			if (server != null)
 				server.stop(0);
@@ -100,9 +111,13 @@ public class MicrosoftLogin {
 
 					if (res != null) {
 						callback.accept(res.refresh_token);
+					} else if (onFailure != null) {
+						Minecraft.getMinecraft().addScheduledTask(() -> onFailure.accept("Microsoft authorization failed."));
 					}
 				} else {
 					responseText = "Authentication error.";
+					if (onFailure != null)
+						Minecraft.getMinecraft().addScheduledTask(() -> onFailure.accept("Microsoft authorization was cancelled."));
 				}
 
 				// Send browser response and kill server
@@ -124,6 +139,8 @@ public class MicrosoftLogin {
 
 		} catch (IOException e) {
 			e.printStackTrace();
+			if (onFailure != null)
+				Minecraft.getMinecraft().addScheduledTask(() -> onFailure.accept("Could not start Microsoft sign-in."));
 		}
 	}
 

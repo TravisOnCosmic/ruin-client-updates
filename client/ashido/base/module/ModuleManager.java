@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -47,6 +48,7 @@ public final class ModuleManager
 	public static void init()
 	{
 		FileUtils.createFile(settings);
+		installBundledDefaults();
 		
 		/* Combat */
 		moduleList.add(new KBModifer());
@@ -117,6 +119,16 @@ public final class ModuleManager
 		GUI.mode.setMode("Skeet");
 		save();
 		Client.print(moduleList.size() + " modules loaded.");
+	}
+
+	private static void installBundledDefaults() {
+		if (settings.length() != 0L) return;
+		try (InputStream source = ModuleManager.class.getResourceAsStream("/defaults/Modules.json")) {
+			if (source != null)
+				Files.copy(source, settings.toPath(), StandardCopyOption.REPLACE_EXISTING);
+		} catch (IOException e) {
+			System.err.println("[Ruin] Could not install bundled module defaults: " + e.getMessage());
+		}
 	}
 	
 	public static void save() 

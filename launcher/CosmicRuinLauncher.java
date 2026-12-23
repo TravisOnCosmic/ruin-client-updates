@@ -114,7 +114,7 @@ public final class CosmicRuinLauncher {
                             String result = get();
                             launch.setText("Client started");
                             JOptionPane.showMessageDialog(frame,
-                                    result + "\nUse Microsoft Login on the game menu for online servers.",
+                                    result + "\nUse Accounts > Microsoft Login on the game menu for online servers.",
                                     TITLE, JOptionPane.INFORMATION_MESSAGE);
                         } catch (Exception problem) {
                             launch.setEnabled(true);

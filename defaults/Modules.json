@@ -1,0 +1,737 @@
+{
+  "Modules": {
+    "KBModifer": {
+      "enabled": true,
+      "bind": "H",
+      "values": {
+        "Explosions": {
+          "visible": true,
+          "enabled": true
+        },
+        "Vertical": {
+          "visible": true,
+          "value": 80.0
+        },
+        "Horizontal": {
+          "visible": true,
+          "value": 85.0
+        },
+        "NoHurtCam": {
+          "visible": true,
+          "enabled": false
+        }
+      }
+    },
+    "Criticals": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Mode": {
+          "visible": true,
+          "mode": "Cosmic"
+        }
+      }
+    },
+    "KeepSprint": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "KillAura": {
+      "enabled": false,
+      "bind": "",
+      "values": {
+        "Mode": {
+          "visible": true,
+          "mode": "Cosmic"
+        },
+        "FOV": {
+          "visible": true,
+          "value": 360.0
+        },
+        "CPS": {
+          "visible": true,
+          "value": 8.0
+        },
+        "Range": {
+          "visible": true,
+          "value": 4.4
+        },
+        "Silent": {
+          "visible": true,
+          "enabled": true
+        },
+        "RayTrace": {
+          "visible": true,
+          "enabled": true
+        },
+        "Invisibles": {
+          "visible": true,
+          "enabled": false
+        },
+        "Focus": {
+          "visible": true,
+          "enabled": false
+        },
+        "Players": {
+          "visible": true,
+          "enabled": true
+        },
+        "Mobs": {
+          "visible": true,
+          "enabled": false
+        },
+        "Animals": {
+          "visible": true,
+          "enabled": false
+        },
+        "Bats": {
+          "visible": true,
+          "enabled": false
+        },
+        "AutoBlock": {
+          "visible": true,
+          "enabled": false
+        },
+        "Shiva": {
+          "visible": true,
+          "enabled": false
+        },
+        "Dead": {
+          "visible": true,
+          "enabled": false
+        },
+        "Swing Range": {
+          "visible": true,
+          "value": 3.5
+        }
+      }
+    },
+    "Refill": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "ThrowPot": {
+      "enabled": false,
+      "bind": "R",
+      "values": {}
+    },
+    "AutoClicker": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Maximum CPS": {
+          "visible": true,
+          "value": 11.0
+        },
+        "Minimum CPS": {
+          "visible": true,
+          "value": 8.0
+        },
+        "Dura": {
+          "visible": true,
+          "enabled": false
+        }
+      }
+    },
+    "AimAssist": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Target Priority": {
+          "visible": true,
+          "mode": "FOV"
+        },
+        "Target Area": {
+          "visible": true,
+          "mode": "Upper Body"
+        },
+        "speed": {
+          "visible": true,
+          "value": 27.0
+        },
+        "Vertical Speed": {
+          "visible": true,
+          "value": 25.5
+        },
+        "FOV": {
+          "visible": true,
+          "value": 90.0
+        },
+        "Minimum Range": {
+          "visible": true,
+          "value": 0.4
+        },
+        "Range": {
+          "visible": true,
+          "value": 6.0
+        },
+        "Click Aim": {
+          "visible": true,
+          "enabled": true
+        },
+        "Break Blocks": {
+          "visible": true,
+          "enabled": true
+        },
+        "Aim on Target": {
+          "visible": true,
+          "enabled": true
+        },
+        "Weapons Only": {
+          "visible": true,
+          "enabled": false
+        },
+        "Walls": {
+          "visible": true,
+          "enabled": true
+        },
+        "Players": {
+          "visible": true,
+          "enabled": true
+        },
+        "Target HUD": {
+          "visible": true,
+          "enabled": true
+        }
+      }
+    },
+    "Reach": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Distance": {
+          "visible": true,
+          "value": 3.8
+        }
+      }
+    },
+    "flight": {
+      "enabled": false,
+      "bind": "G",
+      "values": {}
+    },
+    "KBFly": {
+      "enabled": false,
+      "bind": "H",
+      "values": {
+        "Explosions": {
+          "visible": true,
+          "enabled": true
+        },
+        "Vertical": {
+          "visible": true,
+          "value": 935.0
+        },
+        "Horizontal": {
+          "visible": true,
+          "value": 0.0
+        },
+        "NoHurtCam": {
+          "visible": true,
+          "enabled": true
+        }
+      }
+    },
+    "Step": {
+      "enabled": false,
+      "bind": "",
+      "values": {
+        "Step height": {
+          "visible": true,
+          "value": 1.0
+        }
+      }
+    },
+    "Speed": {
+      "enabled": false,
+      "bind": "V",
+      "values": {
+        "Mode": {
+          "visible": true,
+          "mode": "Potion+"
+        },
+        "Timer Speed": {
+          "visible": true,
+          "value": 3.0
+        },
+        "Move Speed": {
+          "visible": true,
+          "value": 1.0
+        },
+        "Lowhop": {
+          "visible": true,
+          "enabled": false
+        },
+        "Flag Toggle": {
+          "visible": true,
+          "enabled": false
+        }
+      }
+    },
+    "Sprint": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Fly Boost": {
+          "visible": true,
+          "enabled": true
+        },
+        "Fly Boost Amount": {
+          "visible": true,
+          "value": 1.5
+        }
+      }
+    },
+    "WaterSpeed": {
+      "enabled": true,
+      "bind": "B",
+      "values": {}
+    },
+    "NoSlow": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "TargetStrafe": {
+      "enabled": false,
+      "bind": "",
+      "values": {
+        "Radius": {
+          "visible": true,
+          "value": 4.0
+        },
+        "Render": {
+          "visible": true,
+          "enabled": false
+        },
+        "Rand": {
+          "visible": true,
+          "enabled": false
+        }
+      }
+    },
+    "Freecam": {
+      "enabled": false,
+      "bind": "X",
+      "values": {
+        "Speed": {
+          "visible": true,
+          "value": 1.85
+        }
+      }
+    },
+    "Phase": {
+      "enabled": false,
+      "bind": "",
+      "values": {
+        "Mode": {
+          "visible": true,
+          "mode": "Lemon"
+        },
+        "Sneak Only": {
+          "visible": true,
+          "enabled": true
+        },
+        "Distance": {
+          "visible": true,
+          "value": 2.0
+        },
+        "VanillaSpeed": {
+          "visible": true,
+          "value": 0.5
+        },
+        "VerticalSpeed": {
+          "visible": true,
+          "value": 0.5
+        }
+      }
+    },
+    "InvMove": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "AutoSet": {
+      "enabled": false,
+      "bind": "",
+      "values": {
+        "Auto Grind": {
+          "visible": true,
+          "enabled": true
+        },
+        "Start Enchanting XP": {
+          "visible": true,
+          "value": 500000.0
+        },
+        "XP Check Seconds": {
+          "visible": true,
+          "value": 30.0
+        },
+        "Continuous Sets": {
+          "visible": true,
+          "enabled": false
+        },
+        "Grind After Complete": {
+          "visible": true,
+          "enabled": true
+        },
+        "Apply Armor": {
+          "visible": true,
+          "enabled": true
+        }
+      }
+    },
+    "PingAllies": {
+      "enabled": true,
+      "bind": "P",
+      "values": {
+        "Send To": {
+          "visible": true,
+          "mode": "Allies"
+        },
+        "Action": {
+          "visible": true,
+          "mode": "Ping"
+        },
+        "Test Packet Count": {
+          "visible": true,
+          "value": 1500.0
+        },
+        "Test Packets/Sec": {
+          "visible": true,
+          "value": 20.0
+        },
+        "Simulated Events/Sec": {
+          "visible": true,
+          "value": 500.0
+        },
+        "Sim Duration (Sec)": {
+          "visible": true,
+          "value": 5.0
+        }
+      }
+    },
+    "Animations": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Mode": {
+          "visible": true,
+          "mode": "Exhi"
+        }
+      }
+    },
+    "AntiEffects": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Jump Boost": {
+          "visible": true,
+          "enabled": false
+        },
+        "Slowness": {
+          "visible": true,
+          "enabled": true
+        },
+        "Nausea": {
+          "visible": true,
+          "enabled": true
+        },
+        "Mine Fatigue": {
+          "visible": true,
+          "enabled": false
+        },
+        "Blindness": {
+          "visible": true,
+          "enabled": true
+        }
+      }
+    },
+    "Brightness": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "ESP": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Color": {
+          "visible": true,
+          "mode": "Custom"
+        },
+        "Players": {
+          "visible": true,
+          "enabled": true
+        },
+        "Bats": {
+          "visible": true,
+          "enabled": true
+        },
+        "Alpha": {
+          "visible": true,
+          "value": 1.0
+        },
+        "Health Bar": {
+          "visible": true,
+          "enabled": false
+        },
+        "Health Box Fill": {
+          "visible": true,
+          "enabled": true
+        }
+      }
+    },
+    "HUD": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Array List": {
+          "visible": true,
+          "enabled": false
+        },
+        "HUD Mode": {
+          "visible": true,
+          "mode": "Reborn"
+        },
+        "Compass": {
+          "visible": true,
+          "enabled": true
+        },
+        "BPS Counter": {
+          "visible": true,
+          "enabled": true
+        },
+        "Keystrokes": {
+          "visible": true,
+          "enabled": false
+        },
+        "HUD Scale": {
+          "visible": true,
+          "value": 0.9
+        },
+        "Array Wave Colors": {
+          "visible": true,
+          "enabled": true
+        },
+        "Array Wave Speed": {
+          "visible": true,
+          "value": 2.1
+        },
+        "Armor HUD": {
+          "visible": true,
+          "enabled": true
+        },
+        "Hotbar": {
+          "visible": true,
+          "enabled": false
+        },
+        "Rotate Item": {
+          "visible": true,
+          "enabled": false
+        },
+        "Souls": {
+          "visible": true,
+          "enabled": false
+        },
+        "Top Hat": {
+          "visible": true,
+          "enabled": false
+        },
+        "Rotate Speed": {
+          "visible": true,
+          "value": 7.8
+        }
+      }
+    },
+    "Cosmic Cooldowns": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "Cosmic Main Menu": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "Hit Splats": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Enchantments": {
+          "visible": true,
+          "enabled": true
+        },
+        "Health Text": {
+          "visible": true,
+          "enabled": true
+        },
+        "Follow Entities": {
+          "visible": true,
+          "enabled": true
+        },
+        "Shadow": {
+          "visible": true,
+          "enabled": true
+        },
+        "Scale With Distance": {
+          "visible": true,
+          "enabled": false
+        },
+        "Through Walls": {
+          "visible": true,
+          "enabled": true
+        },
+        "Scale": {
+          "visible": true,
+          "value": 1.0
+        },
+        "Duration (ms)": {
+          "visible": true,
+          "value": 1000.0
+        },
+        "Range": {
+          "visible": true,
+          "value": 64.0
+        }
+      }
+    },
+    "Waypoints": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "PlayerESP": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Armor": {
+          "visible": true,
+          "enabled": true
+        },
+        "Scale": {
+          "visible": true,
+          "value": 1.0
+        },
+        "Box": {
+          "visible": true,
+          "enabled": false
+        },
+        "Enchants": {
+          "visible": true,
+          "enabled": false
+        }
+      }
+    },
+    "StorageESP": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "Gold Search": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Range": {
+          "visible": true,
+          "value": 32.0
+        },
+        "Through Walls": {
+          "visible": true,
+          "enabled": true
+        }
+      }
+    },
+    "Tracers": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Players": {
+          "visible": true,
+          "enabled": false
+        },
+        "Disguises": {
+          "visible": true,
+          "enabled": false
+        },
+        "Bats": {
+          "visible": true,
+          "enabled": true
+        }
+      }
+    },
+    "Trajectories": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "TargetHud": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Mode": {
+          "visible": true,
+          "mode": "Skeet"
+        },
+        "HUD Scale": {
+          "visible": true,
+          "value": 0.65
+        },
+        "Debug Boots Lore": {
+          "visible": true,
+          "enabled": false
+        }
+      }
+    },
+    "Voice Chat": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Voice Volume": {
+          "visible": true,
+          "value": 2.0
+        }
+      }
+    },
+    "Voice Music": {
+      "enabled": false,
+      "bind": "Z",
+      "values": {
+        "Music Volume": {
+          "visible": true,
+          "value": 5.0
+        },
+        "Hear Playback": {
+          "visible": true,
+          "enabled": true
+        }
+      }
+    },
+    "Block Outlines": {
+      "enabled": true,
+      "bind": "",
+      "values": {
+        "Thickness": {
+          "visible": true,
+          "value": 5.0
+        },
+        "Opacity": {
+          "visible": true,
+          "value": 100.0
+        }
+      }
+    },
+    "Item Physics": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    },
+    "DisMove": {
+      "enabled": true,
+      "bind": "",
+      "values": {}
+    }
+  }
+}
