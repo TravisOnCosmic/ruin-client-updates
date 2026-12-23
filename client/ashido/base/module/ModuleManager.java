@@ -77,6 +77,7 @@ public final class ModuleManager
 		
 		/* Player */
 		moduleList.add(new Freecam());
+		moduleList.add(new RideMove());
 		moduleList.add(new Phase());
 		moduleList.add(new InvMove());
         moduleList.add(new AutoSet());
