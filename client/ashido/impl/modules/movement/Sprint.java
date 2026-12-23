@@ -4,18 +4,44 @@ import client.ashido.base.event.EventImpl;
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.value.types.OptionValue;
 import client.ashido.base.value.types.ModeValue;
+import client.ashido.base.value.types.SliderValue;
 import client.ashido.impl.events.GameTickEvent;
+import net.minecraft.entity.player.EntityPlayer;
 
 public class Sprint extends BaseModule {
+	private static Sprint instance;
+	public static OptionValue flyBoost = new OptionValue("Fly Boost", true);
+	public static SliderValue flyBoostAmount = new SliderValue("Fly Boost Amount", 2.0f, 1.0f, 10.0f, 0.5f);
 
 	public Sprint() {
+		instance = this;
+		setName("Sprint");
 		setType(Type.MOVEMENT);
+		addValue(flyBoost);
+		addValue(flyBoostAmount);
 		setEnabled(true);
 		
 	}
 	
 	public static ModeValue mode = new ModeValue("Mode", new String[] {"Legit", "Omni"}, "Legit");
 	public static OptionValue infinite = new OptionValue("Infinite", false);
+
+	/** Only local, permitted flight responds to the held sprint key. */
+	private static boolean flyBoostActive(EntityPlayer player) {
+		return instance != null && instance.isEnabled() && flyBoost.getValue()
+				&& player != null && player == mc.thePlayer
+				&& player.capabilities.allowFlying && player.capabilities.isFlying
+				&& mc.gameSettings.keyBindSprint.isKeyDown();
+	}
+
+	public static float flyBoostMultiplier(EntityPlayer player) {
+		if (!flyBoostActive(player)) return 1.0f;
+		return Math.max(1.0f, Math.min(10.0f, flyBoostAmount.getValue()));
+	}
+
+	public static float verticalFlyBoostMultiplier(EntityPlayer player) {
+		return flyBoostActive(player) ? 3.0f : 1.0f;
+	}
 	
 	@EventImpl
 	public void onGameTick(GameTickEvent e) {
