@@ -115,6 +115,7 @@ public abstract class BaseModule
 		MOVEMENT,
 		PLAYER,
 		RENDER,
+		HUD,
 		COSMIC,
 		WORLD, 
 	}

@@ -39,10 +39,14 @@ public final class CosmicBakedSkins {
 
     private static Map<String, Skin> load() {
         Map<String, Skin> result = new LinkedHashMap<>();
-        try (InputStream stream = CosmicBakedSkins.class.getResourceAsStream("/assets/minecraft/cosmic/skin-catalog.json")) {
-            if (stream == null) throw new IOException("Missing Cosmic skin catalog");
-            Skin[] rows = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), Skin[].class);
-            for (Skin row : rows) result.put(row.name, row);
+        try {
+            for (String file : new String[] {"skin-catalog.json", "skin-extras.json"}) {
+                try (InputStream stream = CosmicBakedSkins.class.getResourceAsStream("/assets/minecraft/cosmic/" + file)) {
+                    if (stream == null) throw new IOException("Missing Cosmic skin catalog: " + file);
+                    Skin[] rows = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), Skin[].class);
+                    for (Skin row : rows) result.put(row.name, row);
+                }
+            }
         } catch (IOException | RuntimeException e) {
             LogManager.getLogger().error("Unable to load Cosmic item skins", e);
         }
@@ -98,13 +102,16 @@ public final class CosmicBakedSkins {
             if ("blood_bag".equalsIgnoreCase(custom)) custom = "HALLOWEEN_2021_BLOODBAG";
             found = lookup(stack, custom);
             if (!found.isEmpty()) return found;
-            // A present comma-list is authoritative, including an empty/invalid list.
+            NBTTagCompound block = cosmic.getCompoundTag("customBlockData");
+            if (block.hasKey("type_override", 8) || block.hasKey("type", 8)) {
+                found = lookupList(stack, block.getString(block.hasKey("type_override", 8)
+                        ? "type_override" : "type"));
+                if (!found.isEmpty()) return found;
+            }
             if (cosmic.hasKey("itemSkinType", 8)) {
                 found = lookupList(stack, cosmic.getString("itemSkinType"));
-                if (!found.isEmpty() || !cosmic.getString("itemSkinType").trim().isEmpty()) return found;
+                if (!found.isEmpty()) return found;
             }
-            NBTTagCompound block = cosmic.getCompoundTag("customBlockData");
-            if (block.hasKey("type", 8)) return lookupList(stack, block.getString("type"));
             String type = tag.getString("cosmicType");
             if ("cosmicCrate".equals(type)) {
                 type = cosmic.getString("cosmicCrateVersion");
@@ -119,10 +126,26 @@ public final class CosmicBakedSkins {
             }
         }
         if (stack.getItem() == Item.getItemFromBlock(Blocks.mob_spawner)) {
+            if (tag != null) {
+                String entity = tag.getCompoundTag("BlockEntityTag").getString("EntityId");
+                if (entity.isEmpty()) entity = tag.getCompoundTag("BlockEntityTag")
+                        .getCompoundTag("SpawnData").getString("id");
+                if (entity.isEmpty()) entity = tag.getCompoundTag("cosmicData").getString("spawnerType");
+                if (!entity.isEmpty()) {
+                    String key = entity.substring(entity.lastIndexOf(':') + 1);
+                    List<Skin> found = lookup(stack, key + "_SPAWNER");
+                    if (!found.isEmpty()) return found;
+                }
+            }
             int[] ids = {50,51,52,54,55,56,57,58,59,61,62,90,91,92,93,95,96,97,99,101};
             String[] names = {"CREEPER", "SKELETON", "SPIDER", "ZOMBIE", "SLIME", "GHAST", "PIG_ZOMBIE", "ENDERMAN", "CAVE", "BLAZE", "MAGMA_CUBE", "PIG", "SHEEP", "COW", "CHICKEN", "WOLF", null, "SNOW_GOLEM", "IRON_GOLEM", "RABBIT"};
             for (int i=0;i<ids.length;i++) if (stack.getMetadata()==ids[i] && names[i]!=null) return lookup(stack,names[i]+"_SPAWNER");
             if (stack.getMetadata()==96) return lookup(stack,"MOOSHROOM_SPAWNER");
+            if (stack.hasDisplayName()) {
+                String name = stack.getDisplayName().replaceAll("(?i)\\u00a7[0-9a-fk-or]", "");
+                List<Skin> found = lookup(stack, name);
+                if (!found.isEmpty()) return found;
+            }
         }
         return Collections.emptyList();
     }
@@ -133,7 +156,16 @@ public final class CosmicBakedSkins {
         return Collections.unmodifiableList(result);
     }
     private static List<Skin> lookup(ItemStack stack, String value) {
-        Skin skin = value == null ? null : CATALOG.get(value.trim().toUpperCase(Locale.ROOT));
+        if (value == null) return Collections.emptyList();
+        String key = value.trim().replaceAll("([a-z])([A-Z])", "$1_$2")
+                .replaceAll("[^A-Za-z0-9]+", "_").toUpperCase(Locale.ROOT);
+        Skin skin = CATALOG.get(key);
+        if (skin == null && key.startsWith("CUSTOM_BLOCK_")) skin = CATALOG.get(key.substring(13));
+        if (skin == null && key.startsWith("BLOCK_")) skin = CATALOG.get(key.substring(6));
+        if (skin == null && key.endsWith("_SPAWNER")) {
+            if (key.startsWith("CAVE_SPIDER")) skin = CATALOG.get("CAVE_SPAWNER");
+            if (key.startsWith("MUSHROOM_COW")) skin = CATALOG.get("MOOSHROOM_SPAWNER");
+        }
         // Cosmic's NBT resolver is independent of the allowed base items used
         // when registering variants. Menus commonly put tool skins on paper.
         return skin != null ? Collections.singletonList(skin) : Collections.<Skin>emptyList();

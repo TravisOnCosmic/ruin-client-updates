@@ -60,7 +60,7 @@ public class TargetHud extends BaseModule {
 	public TargetHud() {
 		this.setName("TargetHud");
 		setEnabled(true);
-		setType(Type.RENDER);
+		setType(Type.HUD);
 		animationStopwatch = new Timer();
 		addValue(mode);
         addValue(hudScale);
@@ -316,7 +316,7 @@ public class TargetHud extends BaseModule {
         // Reference card is approximately 3:1, including the portrait area.
         final float width = 328f;
         final float height = 110f;
-        final float scale = Math.max(0.50f, Math.min(1.75f, hudScale.getValue()));
+        final float scale = Math.max(0.50f, Math.min(1.75f, hudScale.getValue() * HudLayout.scale(HudLayout.TARGET)));
         final float renderedWidth = width * scale;
         final float renderedHeight = height * scale;
         // The editor uses the same scaled bounds, so dragging remains accurate.
@@ -474,7 +474,7 @@ public class TargetHud extends BaseModule {
         final EntityLivingBase enemy = getHudTarget();
         if (enemy == null) return;
         final ScaledResolution screen = new ScaledResolution(mc);
-        final float scale = Math.max(0.50F, Math.min(1.75F, hudScale.getValue()));
+        final float scale = Math.max(0.50F, Math.min(1.75F, hudScale.getValue() * HudLayout.scale(HudLayout.TARGET)));
         final float cardW = 226.0F, cardH = 82.0F;
         final HudLayout.Box position = HudLayout.box(HudLayout.TARGET,
                 screen.getScaledWidth() / 2.0F - cardW * scale / 2.0F,

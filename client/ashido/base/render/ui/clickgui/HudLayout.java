@@ -28,6 +28,9 @@ public final class HudLayout {
     public static final String INVENTORY = "inventory";
     public static final String COMBO = "combo";
     public static final String ISLAND = "island";
+    public static final String BPS = "bps";
+    public static final String COOLDOWNS = "cooldowns";
+    public static final String SCOREBOARD = "scoreboard";
 
     public static final String[] IDS = { BRAND, COORDS, DIRECTION, ARMOR,
             POTIONS, ARRAY, SOULS, TARGET, NOTIFICATIONS, WARNINGS,
@@ -96,6 +99,29 @@ public final class HudLayout {
         final float py = clamp(y, 0f, Math.max(0f, screenH - h));
         VALUES.setProperty(id + ".x", Float.toString(px / Math.max(1, screenW)));
         VALUES.setProperty(id + ".y", Float.toString(py / Math.max(1, screenH)));
+    }
+
+    public static synchronized float scale(final String id) {
+        load();
+        try { return clamp(Float.parseFloat(VALUES.getProperty(id + ".scale", "1")), .5f, 2f); }
+        catch (NumberFormatException ignored) { return 1f; }
+    }
+
+    public static synchronized void scale(final String id, final float value) {
+        load();
+        VALUES.setProperty(id + ".scale", Float.toString(clamp(value, .5f, 2f)));
+    }
+
+    public static synchronized String text(final String id, final String fallback) {
+        load();
+        String value = VALUES.getProperty(id + ".text", "").trim();
+        return value.isEmpty() ? fallback : value;
+    }
+
+    public static synchronized void setText(final String id, final String value) {
+        load();
+        if (value == null || value.trim().isEmpty()) VALUES.remove(id + ".text");
+        else VALUES.setProperty(id + ".text", value.trim());
     }
 
     public static synchronized void save() {

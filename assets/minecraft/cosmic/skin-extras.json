@@ -1,0 +1,1097 @@
+[
+  {
+    "name": "ARMOUR_STAND",
+    "category": "BLOCK",
+    "model": "custom/blocks/armour_stand"
+  },
+  {
+    "name": "ARTIFACT_STONES",
+    "category": "BLOCK",
+    "model": "custom/blocks/artifact_stones"
+  },
+  {
+    "name": "BEACH_BALL",
+    "category": "BLOCK",
+    "model": "custom/blocks/beach_ball"
+  },
+  {
+    "name": "CAMP_FIRE",
+    "category": "BLOCK",
+    "model": "custom/blocks/camp_fire"
+  },
+  {
+    "name": "CHAIR",
+    "category": "BLOCK",
+    "model": "custom/blocks/chair"
+  },
+  {
+    "name": "COSMIC_TOKEN_GENERATOR",
+    "category": "BLOCK",
+    "model": "custom/blocks/cosmic_token_generator"
+  },
+  {
+    "name": "CREEPER_DISRUPTER",
+    "category": "BLOCK",
+    "model": "custom/blocks/creeper_disrupter"
+  },
+  {
+    "name": "LED_LIGHT_STICK",
+    "category": "BLOCK",
+    "model": "custom/blocks/led_light_stick"
+  },
+  {
+    "name": "LEVIATHAN_STONE_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/leviathan_stone_totem"
+  },
+  {
+    "name": "LOUNGE_CHAIR",
+    "category": "BLOCK",
+    "model": "custom/blocks/lounge_chair"
+  },
+  {
+    "name": "ORE_GENERATOR_AMPLIFIER",
+    "category": "BLOCK",
+    "model": "custom/blocks/ore_generator_amplifier"
+  },
+  {
+    "name": "PICNIC_TABLE",
+    "category": "BLOCK",
+    "model": "custom/blocks/picnic_table"
+  },
+  {
+    "name": "SECURITY_SYSTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/security_system"
+  },
+  {
+    "name": "SPEAKER",
+    "category": "BLOCK",
+    "model": "custom/blocks/speaker"
+  },
+  {
+    "name": "TREASURE_CHEST",
+    "category": "BLOCK",
+    "model": "custom/blocks/treasure_chest"
+  },
+  {
+    "name": "TREE_STUMP",
+    "category": "BLOCK",
+    "model": "custom/blocks/tree_stump"
+  },
+  {
+    "name": "ANTI_TNT_FORCEFIELD",
+    "category": "BLOCK",
+    "model": "custom/blocks/capsule1/anti_tnt_forcefield"
+  },
+  {
+    "name": "BLOCK_REINFORCEMENT_FORCEFIELD",
+    "category": "BLOCK",
+    "model": "custom/blocks/capsule1/block_reinforcement_forcefield"
+  },
+  {
+    "name": "CONSECRATION_ALTAR",
+    "category": "BLOCK",
+    "model": "custom/blocks/capsule1/consecration_altar"
+  },
+  {
+    "name": "FACTION_CRYSTAL_GENERATOR",
+    "category": "BLOCK",
+    "model": "custom/blocks/capsule1/faction_crystal_generator"
+  },
+  {
+    "name": "GHAST_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/capsule1/ghast_totem"
+  },
+  {
+    "name": "PET_INCUBATOR",
+    "category": "BLOCK",
+    "model": "custom/blocks/capsule1/pet_incubator"
+  },
+  {
+    "name": "SOUL_GEM_GENERATOR",
+    "category": "BLOCK",
+    "model": "custom/blocks/capsule1/soul_gem_generator"
+  },
+  {
+    "name": "SOUL_LURE",
+    "category": "BLOCK",
+    "model": "custom/blocks/capsule1/soul_lure"
+  },
+  {
+    "name": "CANDY_CANE_PLANTATION",
+    "category": "BLOCK",
+    "model": "custom/blocks/christmas2020/candy_cane_plantation"
+  },
+  {
+    "name": "CHRISTMAS_CARDS",
+    "category": "BLOCK",
+    "model": "custom/blocks/christmas2020/christmas_cards"
+  },
+  {
+    "name": "MILK_COOKIES",
+    "category": "BLOCK",
+    "model": "custom/blocks/christmas2020/milk_cookies"
+  },
+  {
+    "name": "MINI_CHRISTMAS_TREE",
+    "category": "BLOCK",
+    "model": "custom/blocks/christmas2020/mini_christmas_tree"
+  },
+  {
+    "name": "MINI_SNOWMAN",
+    "category": "BLOCK",
+    "model": "custom/blocks/christmas2020/mini_snowman"
+  },
+  {
+    "name": "PILE_OF_COAL",
+    "category": "BLOCK",
+    "model": "custom/blocks/christmas2020/pile_of_coal"
+  },
+  {
+    "name": "PRESENT_PILE",
+    "category": "BLOCK",
+    "model": "custom/blocks/christmas2020/present_pile"
+  },
+  {
+    "name": "SNOWBALL_PILE",
+    "category": "BLOCK",
+    "model": "custom/blocks/christmas2020/snowball_pile"
+  },
+  {
+    "name": "COAL_METEORITE",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/coal_meteorite"
+  },
+  {
+    "name": "COSMIC_TROPHY",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/cosmic_trophy"
+  },
+  {
+    "name": "DARK_MATTER",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/dark_matter"
+  },
+  {
+    "name": "DIAMOND_METEORITE",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/diamond_meteorite"
+  },
+  {
+    "name": "EMERALD_METEORITE",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/emerald_meteorite"
+  },
+  {
+    "name": "GOLD_METEORITE",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/gold_meteorite"
+  },
+  {
+    "name": "IRON_METEORITE",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/iron_meteorite"
+  },
+  {
+    "name": "METEORITE",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/meteorite"
+  },
+  {
+    "name": "NETHER_QUARTZ_METEORITE",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/nether_quartz_meteorite"
+  },
+  {
+    "name": "OBSIDIAN_METEORITE",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/obsidian_meteorite"
+  },
+  {
+    "name": "PLANET_MONITOR",
+    "category": "BLOCK",
+    "model": "custom/blocks/deep_space/planet_monitor"
+  },
+  {
+    "name": "HAM_RADIO",
+    "category": "BLOCK",
+    "model": "custom/blocks/doomsday/ham_radio"
+  },
+  {
+    "name": "MED_KIT",
+    "category": "BLOCK",
+    "model": "custom/blocks/doomsday/med_kit"
+  },
+  {
+    "name": "MRE_BOX",
+    "category": "BLOCK",
+    "model": "custom/blocks/doomsday/mre_box"
+  },
+  {
+    "name": "CANDLES_EXTINGUISHED",
+    "category": "BLOCK",
+    "model": "custom/blocks/halloween2020/candles_extinguished"
+  },
+  {
+    "name": "CANDLES",
+    "category": "BLOCK",
+    "model": "custom/blocks/halloween2020/candles"
+  },
+  {
+    "name": "CAULDRON_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/halloween2020/cauldron_empty"
+  },
+  {
+    "name": "CAULDRON",
+    "category": "BLOCK",
+    "model": "custom/blocks/halloween2020/cauldron"
+  },
+  {
+    "name": "JACK_O_LANTERN",
+    "category": "BLOCK",
+    "model": "custom/blocks/halloween2020/jack_o_lantern"
+  },
+  {
+    "name": "SKULL",
+    "category": "BLOCK",
+    "model": "custom/blocks/halloween2020/skull"
+  },
+  {
+    "name": "GODLY_CELL_0",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_0"
+  },
+  {
+    "name": "GODLY_CELL_100",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_100"
+  },
+  {
+    "name": "GODLY_CELL_25",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_25"
+  },
+  {
+    "name": "GODLY_CELL_50",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_50"
+  },
+  {
+    "name": "GODLY_CELL_75",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_75"
+  },
+  {
+    "name": "GODLY_CRATE_0",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_0"
+  },
+  {
+    "name": "GODLY_CRATE_100",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_100"
+  },
+  {
+    "name": "GODLY_CRATE_25",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_25"
+  },
+  {
+    "name": "GODLY_CRATE_50",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_50"
+  },
+  {
+    "name": "GODLY_CRATE_75",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_75"
+  },
+  {
+    "name": "GODLY_CRATE_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_empty"
+  },
+  {
+    "name": "NORMAL_CELL_0",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_0"
+  },
+  {
+    "name": "NORMAL_CELL_100",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_100"
+  },
+  {
+    "name": "NORMAL_CELL_25",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_25"
+  },
+  {
+    "name": "NORMAL_CELL_50",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_50"
+  },
+  {
+    "name": "NORMAL_CELL_75",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_75"
+  },
+  {
+    "name": "NORMAL_CRATE_0",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_0"
+  },
+  {
+    "name": "NORMAL_CRATE_100",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_100"
+  },
+  {
+    "name": "NORMAL_CRATE_25",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_25"
+  },
+  {
+    "name": "NORMAL_CRATE_50",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_50"
+  },
+  {
+    "name": "NORMAL_CRATE_75",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_75"
+  },
+  {
+    "name": "NORMAL_CRATE_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_empty"
+  },
+  {
+    "name": "BOOM_CRATE_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/newyears2020/boom_crate_empty"
+  },
+  {
+    "name": "BOOM_CRATE_FULL",
+    "category": "BLOCK",
+    "model": "custom/blocks/newyears2020/boom_crate_full"
+  },
+  {
+    "name": "CHAMPAGNE_BOTTLE_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/newyears2020/champagne_bottle_empty"
+  },
+  {
+    "name": "CHAMPAGNE_BOTTLE_FULL",
+    "category": "BLOCK",
+    "model": "custom/blocks/newyears2020/champagne_bottle_full"
+  },
+  {
+    "name": "ENDERMAN_AUTO_SELL_BOT",
+    "category": "BLOCK",
+    "model": "custom/blocks/sellbots/enderman_auto_sell_bot"
+  },
+  {
+    "name": "GHAST_AUTO_SELL_BOT",
+    "category": "BLOCK",
+    "model": "custom/blocks/sellbots/ghast_auto_sell_bot"
+  },
+  {
+    "name": "IRON_GOLEM_AUTO_SELL_BOT",
+    "category": "BLOCK",
+    "model": "custom/blocks/sellbots/iron_golem_auto_sell_bot"
+  },
+  {
+    "name": "MUSHROOM_COW_AUTO_SELL_BOT",
+    "category": "BLOCK",
+    "model": "custom/blocks/sellbots/mushroom_cow_auto_sell_bot"
+  },
+  {
+    "name": "SNOWMAN_AUTO_SELL_BOT",
+    "category": "BLOCK",
+    "model": "custom/blocks/sellbots/snowman_auto_sell_bot"
+  },
+  {
+    "name": "SPRING_2021_PINATA_USED",
+    "category": "BLOCK",
+    "model": "custom/blocks/spring_2021/spring_2021_pinata_used"
+  },
+  {
+    "name": "SPRING_2021_PINATA",
+    "category": "BLOCK",
+    "model": "custom/blocks/spring_2021/spring_2021_pinata"
+  },
+  {
+    "name": "SPRING_2021_POT_USED",
+    "category": "BLOCK",
+    "model": "custom/blocks/spring_2021/spring_2021_pot_used"
+  },
+  {
+    "name": "SPRING_2021_POT",
+    "category": "BLOCK",
+    "model": "custom/blocks/spring_2021/spring_2021_pot"
+  },
+  {
+    "name": "SUMMER_2021_BOOMBOX_USED",
+    "category": "BLOCK",
+    "model": "custom/blocks/summer_2021/summer_2021_boombox_used"
+  },
+  {
+    "name": "SUMMER_2021_BOOMBOX",
+    "category": "BLOCK",
+    "model": "custom/blocks/summer_2021/summer_2021_boombox"
+  },
+  {
+    "name": "SUMMER_2021_CAMPFIRE_USED",
+    "category": "BLOCK",
+    "model": "custom/blocks/summer_2021/summer_2021_campfire_used"
+  },
+  {
+    "name": "SUMMER_2021_CAMPFIRE",
+    "category": "BLOCK",
+    "model": "custom/blocks/summer_2021/summer_2021_campfire"
+  },
+  {
+    "name": "SUMMER_2021_SANDCASTLE_USED",
+    "category": "BLOCK",
+    "model": "custom/blocks/summer_2021/summer_2021_sandcastle_used"
+  },
+  {
+    "name": "SUMMER_2021_SANDCASTLE",
+    "category": "BLOCK",
+    "model": "custom/blocks/summer_2021/summer_2021_sandcastle"
+  },
+  {
+    "name": "BOUNTY_HORN_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/thanksgiving2020/bounty_horn_empty"
+  },
+  {
+    "name": "BOUNTY_HORN",
+    "category": "BLOCK",
+    "model": "custom/blocks/thanksgiving2020/bounty_horn"
+  },
+  {
+    "name": "CULTIST_BOOK_STACK",
+    "category": "BLOCK",
+    "model": "custom/blocks/thanksgiving2020/cultist_book_stack"
+  },
+  {
+    "name": "PUMPKIN_PIE_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/thanksgiving2020/pumpkin_pie_empty"
+  },
+  {
+    "name": "PUMPKIN_PIE",
+    "category": "BLOCK",
+    "model": "custom/blocks/thanksgiving2020/pumpkin_pie"
+  },
+  {
+    "name": "TURKEY_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/thanksgiving2020/turkey_empty"
+  },
+  {
+    "name": "TURKEY",
+    "category": "BLOCK",
+    "model": "custom/blocks/thanksgiving2020/turkey"
+  },
+  {
+    "name": "BLAZE_STONE_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/totems/blaze_stone_totem"
+  },
+  {
+    "name": "COW_STONE_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/totems/cow_stone_totem"
+  },
+  {
+    "name": "ENDERMAN_STONE_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/totems/enderman_stone_totem"
+  },
+  {
+    "name": "GHAST_STONE_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/totems/ghast_stone_totem"
+  },
+  {
+    "name": "SKELETON_STONE_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/totems/skeleton_stone_totem"
+  },
+  {
+    "name": "SPIDER_STONE_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/totems/spider_stone_totem"
+  },
+  {
+    "name": "ZOMBIE_PIGMAN_STONE_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/totems/zombie_pigman_stone_totem"
+  },
+  {
+    "name": "ZOMBIE_STONE_TOTEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/totems/zombie_stone_totem"
+  },
+  {
+    "name": "EFFIGY_GHAST",
+    "category": "BLOCK",
+    "model": "custom/blocks/trials_2021/effigy_ghast"
+  },
+  {
+    "name": "EFFIGY_IRON_GOLEM",
+    "category": "BLOCK",
+    "model": "custom/blocks/trials_2021/effigy_iron_golem"
+  },
+  {
+    "name": "EFFIGY_MOOSHROOM",
+    "category": "BLOCK",
+    "model": "custom/blocks/trials_2021/effigy_mooshroom"
+  },
+  {
+    "name": "EFFIGY_SNOWMAN",
+    "category": "BLOCK",
+    "model": "custom/blocks/trials_2021/effigy_snowman"
+  },
+  {
+    "name": "TRAILS_2021_FAME_AND_FORTUNE_USED",
+    "category": "BLOCK",
+    "model": "custom/blocks/trials_2021/trails_2021_fame_and_fortune_used"
+  },
+  {
+    "name": "TRAILS_2021_FAME_AND_FORTUNE",
+    "category": "BLOCK",
+    "model": "custom/blocks/trials_2021/trails_2021_fame_and_fortune"
+  },
+  {
+    "name": "BOX_OF_CHOCOLATES_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/valentines2021/box_of_chocolates_empty"
+  },
+  {
+    "name": "BOX_OF_CHOCOLATES",
+    "category": "BLOCK",
+    "model": "custom/blocks/valentines2021/box_of_chocolates"
+  },
+  {
+    "name": "HEART_COOKIES_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/valentines2021/heart_cookies_empty"
+  },
+  {
+    "name": "HEART_COOKIES",
+    "category": "BLOCK",
+    "model": "custom/blocks/valentines2021/heart_cookies"
+  },
+  {
+    "name": "TEDDY_BEAR_EMPTY",
+    "category": "BLOCK",
+    "model": "custom/blocks/valentines2021/teddy_bear_empty"
+  },
+  {
+    "name": "TEDDY_BEAR",
+    "category": "BLOCK",
+    "model": "custom/blocks/valentines2021/teddy_bear"
+  },
+  {
+    "name": "ANTI_TNT_FORCEFIELD",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/capsule1/anti_tnt_forcefield"
+  },
+  {
+    "name": "BLOCK_REINFORCEMENT_FORCEFIELD",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/capsule1/block_reinforcement_forcefield"
+  },
+  {
+    "name": "CONSECRATION_ALTAR",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/capsule1/consecration_altar"
+  },
+  {
+    "name": "GHAST_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/capsule1/ghast_totem"
+  },
+  {
+    "name": "PET_INCUBATOR",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/capsule1/pet_incubator"
+  },
+  {
+    "name": "SOUL_LURE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/capsule1/soul_lure"
+  },
+  {
+    "name": "SOUL_GEM_GENERATOR",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/capsule1/soul_gem_generator"
+  },
+  {
+    "name": "FACTION_CRYSTAL_GENERATOR",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/capsule1/faction_crystal_generator"
+  },
+  {
+    "name": "BEACH_BALL",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/beach_ball"
+  },
+  {
+    "name": "HAM_RADIO",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/doomsday/ham_radio"
+  },
+  {
+    "name": "FIRST_AID_KIT",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/doomsday/med_kit"
+  },
+  {
+    "name": "FOOD_RATION_CRATE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/doomsday/mre_box"
+  },
+  {
+    "name": "CREEPER_DISRUPTER",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/creeper_disrupter"
+  },
+  {
+    "name": "COSMIC_TOKEN_GENERATOR",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/cosmic_token_generator"
+  },
+  {
+    "name": "SECURITY_SYSTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/security_system"
+  },
+  {
+    "name": "ORE_GENERATOR_AMPLIFIER",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/ore_generator_amplifier"
+  },
+  {
+    "name": "BLAZE_STONE_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/totems/blaze_stone_totem"
+  },
+  {
+    "name": "COW_STONE_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/totems/cow_stone_totem"
+  },
+  {
+    "name": "ENDERMAN_STONE_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/totems/enderman_stone_totem"
+  },
+  {
+    "name": "GHAST_STONE_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/totems/ghast_stone_totem"
+  },
+  {
+    "name": "SKELETON_STONE_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/totems/skeleton_stone_totem"
+  },
+  {
+    "name": "SPIDER_STONE_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/totems/spider_stone_totem"
+  },
+  {
+    "name": "ZOMBIE_PIGMAN_STONE_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/totems/zombie_pigman_stone_totem"
+  },
+  {
+    "name": "ZOMBIE_STONE_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/totems/zombie_stone_totem"
+  },
+  {
+    "name": "IRON_GOLEM_AUTO_SELL_BOT",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/sellbots/iron_golem_auto_sell_bot"
+  },
+  {
+    "name": "GHAST_AUTO_SELL_BOT",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/sellbots/ghast_auto_sell_bot"
+  },
+  {
+    "name": "SNOWMAN_GOLEM_AUTO_SELL_BOT",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/sellbots/snowman_auto_sell_bot"
+  },
+  {
+    "name": "MUSHROOM_COW_AUTO_SELL_BOT",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/sellbots/mushroom_cow_auto_sell_bot"
+  },
+  {
+    "name": "ENDERMAN_AUTO_SELL_BOT",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/sellbots/enderman_auto_sell_bot"
+  },
+  {
+    "name": "DARK_MATTER",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/dark_matter"
+  },
+  {
+    "name": "PLANET_MONITOR",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/planet_monitor"
+  },
+  {
+    "name": "COSMIC_TROPHY",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/cosmic_trophy"
+  },
+  {
+    "name": "COAL_METEORITE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/coal_meteorite"
+  },
+  {
+    "name": "DIAMOND_METEORITE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/diamond_meteorite"
+  },
+  {
+    "name": "EMERALD_METEORITE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/emerald_meteorite"
+  },
+  {
+    "name": "GOLD_METEORITE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/gold_meteorite"
+  },
+  {
+    "name": "IRON_METEORITE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/iron_meteorite"
+  },
+  {
+    "name": "NETHER_QUARTZ_METEORITE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/nether_quartz_meteorite"
+  },
+  {
+    "name": "OBSIDIAN_METEORITE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/deep_space/obsidian_meteorite"
+  },
+  {
+    "name": "TREASURE_CHEST",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/treasure_chest"
+  },
+  {
+    "name": "ARTIFACT_STONE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/artifact_stones"
+  },
+  {
+    "name": "LEVIATHAN_TOTEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/leviathan_stone_totem"
+  },
+  {
+    "name": "HALLOWEEN_CAULDRON",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/halloween2020/cauldron_empty"
+  },
+  {
+    "name": "HALLOWEEN_JACK_O_LANTERN",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/halloween2020/jack_o_lantern"
+  },
+  {
+    "name": "HALLOWEEN_CANDLES",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/halloween2020/candles_extinguished"
+  },
+  {
+    "name": "HALLOWEEN_SKULL",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/halloween2020/skull"
+  },
+  {
+    "name": "THANKSGIVING_HORN",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/thanksgiving2020/bounty_horn_empty"
+  },
+  {
+    "name": "THANKSGIVING_HORN_EMPTY",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/thanksgiving2020/bounty_horn_empty"
+  },
+  {
+    "name": "THANKSGIVING_TURKEY",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/thanksgiving2020/turkey"
+  },
+  {
+    "name": "THANKSGIVING_TURKEY_EMPTY",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/thanksgiving2020/turkey_empty"
+  },
+  {
+    "name": "THANKSGIVING_PIE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/thanksgiving2020/pumpkin_pie"
+  },
+  {
+    "name": "THANKSGIVING_PIE_EMPTY",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/thanksgiving2020/pumpkin_pie_empty"
+  },
+  {
+    "name": "THANKSGIVING_BOOKS_FORBIDDEN",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/thanksgiving2020/cultist_book_stack"
+  },
+  {
+    "name": "CHRISTMAS_MILK_N_COOKIES",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/christmas2020/milk_cookies"
+  },
+  {
+    "name": "CHRISTMAS_CARDS",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/christmas2020/christmas_cards"
+  },
+  {
+    "name": "CHRISTMAS_SNOWMAN",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/christmas2020/mini_snowman"
+  },
+  {
+    "name": "CHRISTMAS_PRESENTS",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/christmas2020/present_pile"
+  },
+  {
+    "name": "CHRISTMAS_CANDY_CANES",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/christmas2020/candy_cane_plantation"
+  },
+  {
+    "name": "CHRISTMAS_MINI_TREE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/christmas2020/mini_christmas_tree"
+  },
+  {
+    "name": "CHRISTMAS_SNOWBALL_PILE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/christmas2020/snowball_pile"
+  },
+  {
+    "name": "CHRISTMAS_COAL_PILE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/christmas2020/pile_of_coal"
+  },
+  {
+    "name": "NYE_CHAMPAGNE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/newyears2020/champagne_bottle_empty"
+  },
+  {
+    "name": "NYE_BOOM_CRATE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/newyears2020/boom_crate_empty"
+  },
+  {
+    "name": "LOCKBOX",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_empty"
+  },
+  {
+    "name": "LOCKBOX_0",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_0"
+  },
+  {
+    "name": "LOCKBOX_25",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_25"
+  },
+  {
+    "name": "LOCKBOX_50",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_50"
+  },
+  {
+    "name": "LOCKBOX_75",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_75"
+  },
+  {
+    "name": "LOCKBOX_100",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_crate_100"
+  },
+  {
+    "name": "CELL_0",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_0"
+  },
+  {
+    "name": "CELL_25",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_25"
+  },
+  {
+    "name": "CELL_50",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_50"
+  },
+  {
+    "name": "CELL_75",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_75"
+  },
+  {
+    "name": "CELL_100",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/normal_cell_100"
+  },
+  {
+    "name": "GODLY_LOCKBOX",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_empty"
+  },
+  {
+    "name": "GODLY_LOCKBOX_0",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_0"
+  },
+  {
+    "name": "GODLY_LOCKBOX_25",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_25"
+  },
+  {
+    "name": "GODLY_LOCKBOX_50",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_50"
+  },
+  {
+    "name": "GODLY_LOCKBOX_75",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_75"
+  },
+  {
+    "name": "GODLY_LOCKBOX_100",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_crate_100"
+  },
+  {
+    "name": "GODLY_CELL_0",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_0"
+  },
+  {
+    "name": "GODLY_CELL_25",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_25"
+  },
+  {
+    "name": "GODLY_CELL_50",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_50"
+  },
+  {
+    "name": "GODLY_CELL_75",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_75"
+  },
+  {
+    "name": "GODLY_CELL_100",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/lockbox/godly_cell_100"
+  },
+  {
+    "name": "VALENTINES_2021_TEDDY_BEAR",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/valentines2021/teddy_bear_empty"
+  },
+  {
+    "name": "VALENTINES_2021_HEART_COOKIES",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/valentines2021/heart_cookies_empty"
+  },
+  {
+    "name": "VALENTINES_2021_BOX_OF_CHOCOLATES",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/valentines2021/box_of_chocolates_empty"
+  },
+  {
+    "name": "TRAINING_DUMMY",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/armour_stand"
+  },
+  {
+    "name": "SPRING_2021_LOOTINATA",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/spring_2021/spring_2021_pinata_used"
+  },
+  {
+    "name": "SPRING_2021_POTOFGOLD",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/spring_2021/spring_2021_pot_used"
+  },
+  {
+    "name": "EFFIGY_GHAST",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/trials_2021/effigy_ghast"
+  },
+  {
+    "name": "EFFIGY_IRONGOLEM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/trials_2021/effigy_iron_golem"
+  },
+  {
+    "name": "EFFIGY_MOOSHROOM",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/trials_2021/effigy_mooshroom"
+  },
+  {
+    "name": "EFFIGY_SNOWMAN",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/trials_2021/effigy_snowman"
+  },
+  {
+    "name": "TRIALS_FAME_AND_FORTUNE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/trials_2021/trails_2021_fame_and_fortune_used"
+  },
+  {
+    "name": "SUMMER_2021_SAND_CASTLE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/summer_2021/summer_2021_sandcastle_used"
+  },
+  {
+    "name": "SUMMER_2021_BOOMBOX",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/summer_2021/summer_2021_boombox_used"
+  },
+  {
+    "name": "SUMMER_2021_CAMPFIRE",
+    "category": "CUSTOM_BLOCK",
+    "model": "custom/blocks/summer_2021/summer_2021_campfire_used"
+  }
+]

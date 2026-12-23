@@ -3,6 +3,7 @@ package client.ashido.impl.modules.render;
 import java.awt.Color;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Iterator;
 
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 import client.ashido.base.Client;
@@ -32,6 +34,7 @@ import client.ashido.base.value.types.SliderValue;
 import client.ashido.impl.events.RenderEvent;
 import client.ashido.impl.modules.movement.Fly;
 import client.ashido.impl.modules.movement.Speed;
+import client.ashido.base.render.ui.clickgui.HudLayout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
@@ -56,6 +59,7 @@ public class HUD extends BaseModule
     public static OptionValue aList = new OptionValue("Array List", true);
     public static OptionValue compass = new OptionValue("Compass", true);
     public static OptionValue bpsCounter = new OptionValue("BPS Counter", true);
+    public static OptionValue keystrokes = new OptionValue("Keystrokes", false);
     public static ModeValue style = new ModeValue("HUD Mode",
             new String[] {"Clean", "Exhibition", "Reborn", "Classic"}, "Clean");
     // Astolfo-style row-to-row color wave. The palette stays purple/lilac,
@@ -110,13 +114,14 @@ public class HUD extends BaseModule
  
     
 	public HUD() {
-		setType(Type.RENDER);
+		setType(Type.HUD);
 		setEnabled(true);
 		
 		addValue(aList);
         addValue(style);
         addValue(compass);
         addValue(bpsCounter);
+        addValue(keystrokes);
         addValue(hudScale);
         addValue(arrayWaveColors);
         addValue(arrayWaveSpeed);
@@ -165,8 +170,8 @@ public class HUD extends BaseModule
         final FontRenderer font = RuinFonts.ui();
         final float cardX = 4f, cardY = 4f, cardH = 39f;
         final float cardW = Math.max(142f, Math.max(
-                font.getStringWidth("RUIN") + font.getStringWidth(time) + 29f,
-                font.getStringWidth("XYZ  " + coords) + 20f));
+                font.getStringWidth(HudLayout.text(HudLayout.BRAND, "RUIN")) + font.getStringWidth(time) + 29f,
+                font.getStringWidth(HudLayout.text(HudLayout.COORDS, "XYZ") + "  " + coords) + 20f));
         if (exhibition) {
             RenderUtils.drawRect(cardX, cardY, cardX + cardW, cardY + cardH, 0xD9080B0E);
             RenderUtils.drawRect(cardX, cardY, cardX + cardW, cardY + 2f, accent);
@@ -175,13 +180,13 @@ public class HUD extends BaseModule
             GuiRender.roundedRect(cardX, cardY, cardW, cardH, 4f, 0xDA0C0D14);
             GuiRender.roundedRect(cardX + 8f, cardY + 4f, 22f, 2f, 1f, accent);
         }
-        font.drawStringWithShadow("RUIN", cardX + 9f, cardY + 9f, 0xFFF4F4F6);
+        font.drawStringWithShadow(HudLayout.text(HudLayout.BRAND, "RUIN"), cardX + 9f, cardY + 9f, 0xFFF4F4F6);
         font.drawStringWithShadow(time, cardX + cardW - 9f - font.getStringWidth(time),
                 cardY + 9f, 0xFFABAFBA);
         RenderUtils.drawRect(cardX + 9f, cardY + 22f, cardX + cardW - 9f,
                 cardY + 23f, 0x553A4148);
-        font.drawStringWithShadow("XYZ", cardX + 9f, cardY + 26f, accent);
-        font.drawStringWithShadow(coords, cardX + 13f + font.getStringWidth("XYZ"),
+        font.drawStringWithShadow(HudLayout.text(HudLayout.COORDS, "XYZ"), cardX + 9f, cardY + 26f, accent);
+        font.drawStringWithShadow(coords, cardX + 13f + font.getStringWidth(HudLayout.text(HudLayout.COORDS, "XYZ")),
                 cardY + 26f, 0xFFE3E7EB);
     }
     /** Lightweight combat HUD based on the linked Cosmic Reborn gameplay. */
@@ -190,8 +195,8 @@ public class HUD extends BaseModule
         final String coords = (int)Math.floor(mc.thePlayer.posX) + ", "
                 + (int)Math.floor(mc.thePlayer.posY) + ", "
                 + (int)Math.floor(mc.thePlayer.posZ);
-        font.drawStringWithShadow("Ruin  " + getTime(), 4f, 4f, 0xFFFFFFFF);
-        font.drawStringWithShadow("XYZ  " + coords, 4f,
+        font.drawStringWithShadow(HudLayout.text(HudLayout.BRAND, "Ruin") + "  " + getTime(), 4f, 4f, 0xFFFFFFFF);
+        font.drawStringWithShadow(HudLayout.text(HudLayout.COORDS, "XYZ") + "  " + coords, 4f,
                 6f + font.FONT_HEIGHT, 0xFFDFE5E9);
     }
 
@@ -339,19 +344,50 @@ public class HUD extends BaseModule
         String value = String.format(java.util.Locale.ROOT, "%.1f", blocksPerSecond());
         final FontRenderer font = RuinFonts.ui();
         if ("Reborn".equals(style.getMode())) {
-            font.drawStringWithShadow("BPS  " + value, 4f,
+            font.drawStringWithShadow(HudLayout.text(HudLayout.BPS, "BPS") + "  " + value, 4f,
                     8f + font.FONT_HEIGHT * 2f, accent);
             return;
         }
         float panelY = "Classic".equals(style.getMode()) ? 56f : 48f;
-        float panelWidth = Math.max(80f, font.getStringWidth("BPS  " + value) + 18f);
+        float panelWidth = Math.max(80f, font.getStringWidth(HudLayout.text(HudLayout.BPS, "BPS") + "  " + value) + 18f);
         drawHudPanel(4f, panelY, panelWidth, 19f, accent);
-        font.drawStringWithShadow("BPS", 12f, panelY + 6f, accent);
+        font.drawStringWithShadow(HudLayout.text(HudLayout.BPS, "BPS"), 12f, panelY + 6f, accent);
         font.drawStringWithShadow(value,
                 4f + panelWidth - 9f - font.getStringWidth(value),
                 panelY + 6f, 0xFFF4F4F6);
     }
 
+    private final ArrayDeque<Long> leftClicks = new ArrayDeque<Long>();
+    private final ArrayDeque<Long> rightClicks = new ArrayDeque<Long>();
+    private boolean lastLeft, lastRight;
+    private void keyBox(int x, int y, int w, String label, boolean down, int accent) {
+        RenderUtils.drawRect(x, y, x + w, y + 18, down ? accent : 0xB3151821);
+        RuinFonts.ui().drawStringWithShadow(label,
+                x + (w - RuinFonts.ui().getStringWidth(label)) / 2f, y + 5f, 0xFFFFFFFF);
+    }
+    private void drawKeystrokes(int sw, int sh, int accent) {
+        long now = System.currentTimeMillis();
+        boolean left = Mouse.isButtonDown(0), right = Mouse.isButtonDown(1);
+        if (left && !lastLeft) leftClicks.addLast(now);
+        if (right && !lastRight) rightClicks.addLast(now);
+        lastLeft = left; lastRight = right;
+        while (!leftClicks.isEmpty() && now - leftClicks.peekFirst() > 1000L) leftClicks.removeFirst();
+        while (!rightClicks.isEmpty() && now - rightClicks.peekFirst() > 1000L) rightClicks.removeFirst();
+        float size = HudLayout.scale(HudLayout.KEYSTROKES);
+        HudLayout.Box b = HudLayout.box(HudLayout.KEYSTROKES, 4f, sh - 96f,
+                64f * size, 75f * size, sw, sh);
+        GL11.glPushMatrix();
+        GL11.glTranslatef(b.x, b.y, 0f);
+        GL11.glScalef(size, size, 1f);
+        keyBox(22, 0, 20, "W", mc.gameSettings.keyBindForward.isKeyDown(), accent);
+        keyBox(0, 20, 20, "A", mc.gameSettings.keyBindLeft.isKeyDown(), accent);
+        keyBox(22, 20, 20, "S", mc.gameSettings.keyBindBack.isKeyDown(), accent);
+        keyBox(44, 20, 20, "D", mc.gameSettings.keyBindRight.isKeyDown(), accent);
+        keyBox(0, 40, 31, "L " + leftClicks.size(), left, accent);
+        keyBox(33, 40, 31, "R " + rightClicks.size(), right, accent);
+        keyBox(0, 60, 64, "SPACE", mc.gameSettings.keyBindJump.isKeyDown(), accent);
+        GL11.glPopMatrix();
+    }
     @EventImpl
     public void onGameOverlay(RenderEvent.IngameOverlayEvent e) {
         if (mc.thePlayer == null || mc.theWorld == null || !e.isPost()) return;
@@ -369,13 +405,19 @@ public class HUD extends BaseModule
         final boolean classic = "Classic".equals(style.getMode());
         final boolean exhibition = "Exhibition".equals(style.getMode());
         final int accent = exhibition ? 0xFF25B8E2 : VisualColors.color("HUD");
+        final float headerScale = HudLayout.scale(HudLayout.BRAND);
+        final HudLayout.Box headerBox = HudLayout.box(HudLayout.BRAND, 4f, 4f,
+                150f * headerScale, 44f * headerScale, var3, var4);
+        GL11.glPushMatrix();
+        GL11.glTranslatef(headerBox.x - 4f * headerScale, headerBox.y - 4f * headerScale, 0f);
+        GL11.glScalef(headerScale, headerScale, 1f);
         if (classic) {
         final String time = getTime();
         final String coords = (int) mc.thePlayer.posX + ", "
                 + (int) mc.thePlayer.posY + ", " + (int) mc.thePlayer.posZ;
-        final float nameWidth = RuinFonts.ui().getStringWidth("Ruin");
+        final float nameWidth = RuinFonts.ui().getStringWidth(HudLayout.text(HudLayout.BRAND, "Ruin"));
         final float timeWidth = RuinFonts.ui().getStringWidth(time);
-        final float coordLabelWidth = RuinFonts.ui().getStringWidth("XYZ");
+        final float coordLabelWidth = RuinFonts.ui().getStringWidth(HudLayout.text(HudLayout.COORDS, "XYZ"));
         final float coordValueWidth = RuinFonts.ui().getStringWidth(coords);
         final float panelWidth = Math.max(116f,
                 Math.max(nameWidth + timeWidth + 34f,
@@ -387,13 +429,13 @@ public class HUD extends BaseModule
         final float coordH = 21f;
         final float textHeight = RuinFonts.ui().FONT_HEIGHT;
         drawHudPanel(brandX, brandY, panelWidth, brandH, accent);
-        RuinFonts.ui().drawStringWithShadow("Ruin", brandX + 9f,
+        RuinFonts.ui().drawStringWithShadow(HudLayout.text(HudLayout.BRAND, "Ruin"), brandX + 9f,
                 brandY + (brandH - textHeight) * 0.5f, 0xFFF8F5FF);
         RuinFonts.ui().drawStringWithShadow(time,
                 brandX + panelWidth - 9f - timeWidth,
                 brandY + (brandH - textHeight) * 0.5f, 0xFFC4B8D5);
         drawHudPanel(brandX, coordY, panelWidth, coordH, accent);
-        RuinFonts.ui().drawStringWithShadow("XYZ", brandX + 9f,
+        RuinFonts.ui().drawStringWithShadow(HudLayout.text(HudLayout.COORDS, "XYZ"), brandX + 9f,
                 coordY + (coordH - textHeight) * 0.5f, 0xFFAC86D9);
         RuinFonts.ui().drawStringWithShadow(coords,
                 brandX + 9f + coordLabelWidth + 8f,
@@ -405,7 +447,17 @@ public class HUD extends BaseModule
             drawModernHeader(accent, exhibition);
         }
 
-        if (bpsCounter.getValue()) drawBps(accent);
+        GL11.glPopMatrix();
+        if (bpsCounter.getValue()) {
+            final float bpsScale = HudLayout.scale(HudLayout.BPS);
+            final HudLayout.Box bpsBox = HudLayout.box(HudLayout.BPS, 4f, 48f,
+                    84f * bpsScale, 20f * bpsScale, var3, var4);
+            GL11.glPushMatrix();
+            GL11.glTranslatef(bpsBox.x - 4f * bpsScale, bpsBox.y - 48f * bpsScale, 0f);
+            GL11.glScalef(bpsScale, bpsScale, 1f);
+            drawBps(accent);
+            GL11.glPopMatrix();
+        }
         else resetBps();
 
         // Degree-accurate, centered Fortnite-style compass ribbon.
@@ -416,8 +468,15 @@ public class HUD extends BaseModule
             final float soulW = RuinFonts.ui().getStringWidth(soulText) + 23f;
             final float soulX = (var3 - soulW) / 2f;
             final float soulY = var4 / 1.95f - 5f;
+            final float soulScale = HudLayout.scale(HudLayout.SOULS);
+            final HudLayout.Box soulBox = HudLayout.box(HudLayout.SOULS, soulX, soulY,
+                    soulW * soulScale, 20f * soulScale, var3, var4);
+            GL11.glPushMatrix();
+            GL11.glTranslatef(soulBox.x - soulX * soulScale, soulBox.y - soulY * soulScale, 0f);
+            GL11.glScalef(soulScale, soulScale, 1f);
             drawHudPanel(soulX, soulY, soulW, 20f, accent);
             RuinFonts.ui().drawStringWithShadow(soulText, soulX + 11f, soulY + 6f, 0xFFFFFFFF);
+            GL11.glPopMatrix();
         }
         if (Speed.notification == true && !noti.hasReached(4500)) {
             drawHudPanel(var3 - 200f, var4 - 145f, 170f, 20f, VisualColors.color("HUD"));
@@ -455,8 +514,17 @@ public class HUD extends BaseModule
         
        
         if (aHUD.getValue()) {
+            final float armorScale = HudLayout.scale(HudLayout.ARMOR);
+            final float armorY = "Reborn".equals(style.getMode())
+                    ? Math.max(54, (int)(var4 * 0.39f)) : 80f;
+            final HudLayout.Box armorBox = HudLayout.box(HudLayout.ARMOR, 3f, armorY,
+                    100f * armorScale, 80f * armorScale, var3, var4);
+            GL11.glPushMatrix();
+            GL11.glTranslatef(armorBox.x - 3f * armorScale, armorBox.y - armorY * armorScale, 0f);
+            GL11.glScalef(armorScale, armorScale, 1f);
             if ("Reborn".equals(style.getMode())) drawRebornArmor(var4);
             else renderArmor(3, 80, 15);
+            GL11.glPopMatrix();
         }
         
         if (aList.getValue()) {
@@ -465,8 +533,18 @@ public class HUD extends BaseModule
             animatedArray.clear();
             lastArrayFrameNanos = 0L;
         }
+        final float potionScale = HudLayout.scale(HudLayout.POTIONS);
+        final float potionX = var3 - 165f, potionY = var4 - 135f;
+        final HudLayout.Box potionBox = HudLayout.box(HudLayout.POTIONS, potionX, potionY,
+                160f * potionScale, 120f * potionScale, var3, var4);
+        GL11.glPushMatrix();
+        GL11.glTranslatef(potionBox.x - potionX * potionScale,
+                potionBox.y - potionY * potionScale, 0f);
+        GL11.glScalef(potionScale, potionScale, 1f);
         if ("Reborn".equals(style.getMode())) drawRebornPotions(var3, var4);
         else this.drawPotionEffects(var3, var4);
+        GL11.glPopMatrix();
+        if (keystrokes.getValue()) drawKeystrokes(var3, var4, accent);
         } finally {
             GL11.glPopMatrix();
         }

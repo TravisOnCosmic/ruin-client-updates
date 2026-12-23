@@ -1,6 +1,7 @@
 package client.ashido.impl.modules.render;
 
 import client.ashido.base.render.ui.clickgui.VisualColors;
+import client.ashido.base.render.ui.clickgui.HudLayout;
 
 import client.ashido.base.event.EventImpl;
 import client.ashido.base.module.BaseModule;
@@ -14,12 +15,13 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.network.NetHandlerPlayClient;
+import org.lwjgl.opengl.GL11;
 
 // Uses the server's remaining time and tooltip text.
 public final class CosmicCooldowns extends BaseModule {
     public CosmicCooldowns() {
         setName("Cosmic Cooldowns");
-        setType(Type.COSMIC);
+        setType(Type.HUD);
     }
 
     @EventImpl
@@ -53,12 +55,19 @@ public final class CosmicCooldowns extends BaseModule {
             if (lines.size() == limit) break;
         }
 
-        int x = 8;
+        int x = 0;
         int height = 32 + lines.size() * 12;
-        int y = Math.max(8, Math.min(210, screen.getScaledHeight() - height - 6));
+        int y = 0;
+        float scale = HudLayout.scale(HudLayout.COOLDOWNS);
+        HudLayout.Box position = HudLayout.box(HudLayout.COOLDOWNS,
+                8f, Math.max(8, Math.min(210, screen.getScaledHeight() - height - 6)),
+                width * scale, height * scale, screen.getScaledWidth(), screen.getScaledHeight());
+        GL11.glPushMatrix();
+        GL11.glTranslatef(position.x, position.y, 0f);
+        GL11.glScalef(scale, scale, 1f);
         Gui.drawRect(x, y, x + width, y + height, 0xE5141820);
         Gui.drawRect(x + 9, y + 8, x + 11, y + 20, VisualColors.color("CosmicCooldowns"));
-        font.drawStringWithShadow("Cooldowns", x + 16, y + 10, 0xFFFFFFFF);
+        font.drawStringWithShadow(HudLayout.text(HudLayout.COOLDOWNS, "Cooldowns"), x + 16, y + 10, 0xFFFFFFFF);
         Gui.drawRect(x + 9, y + 24, x + width - 9, y + 25, 0x22FFFFFF);
         int lineY = y + 29;
         for (Line line : lines) {
@@ -69,6 +78,7 @@ public final class CosmicCooldowns extends BaseModule {
             }
             lineY += 12;
         }
+        GL11.glPopMatrix();
     }
 
     private static String formatTime(long milliseconds) {
