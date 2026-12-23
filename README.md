@@ -24,6 +24,13 @@ falls back to the Minecraft installation's assets otherwise. Run
 local Minecraft 1.8 asset installation. The asset files are not committed to
 this source and update repository.
 
+The Skeet click GUI has Friends and Configs entries in its sidebar. Configs
+save to `Ruin/Configs/<name>.ruinconfig` in the selected Minecraft folder. One
+file contains module settings, HUD positions and labels, visual colors, GUI
+theme, and font settings. Copy that file to another installation and use
+Configs > Import (or place it in its Configs folder) to load it. Accounts and
+friend lists stay separate from shared configs.
+
 To publish a new build, run `launcher/publish-release.ps1` from the source
 workspace after rebuilding `dist/bundle/RuinClient.jar`. The script commits a
 new release only when the JAR hash has changed, then pushes it if an `origin`

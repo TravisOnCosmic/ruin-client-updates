@@ -100,7 +100,7 @@ public final class SkeetGridGui extends GuiScreen {
         return area >= 485 ? 3 : area >= 325 ? 2 : 1;
     }
     private int colWidth() { return (right() - left() - (columns() - 1) * GAP) / columns(); }
-    private int tabStep() { return Math.max(39, Math.min(55, (h - 102) / Math.max(1, tabs.size() + 1))); }
+    private int tabStep() { return Math.max(39, Math.min(55, (h - 102) / Math.max(1, tabs.size() + 3))); }
     private int tabY(int index) { return y + 35 + index * tabStep(); }
 
     private boolean isSettings(BaseModule mod) {
@@ -230,8 +230,24 @@ public final class SkeetGridGui extends GuiScreen {
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glColor4f(((color >> 16) & 255) / 255f,
                 ((color >> 8) & 255) / 255f, (color & 255) / 255f, 1f);
-        BaseModule.Type type = index == tabs.size() ? null : tabs.get(index);
-        if (type == BaseModule.Type.COMBAT) {
+        BaseModule.Type type = index >= tabs.size() ? null : tabs.get(index);
+        if (index == tabs.size() + 1) {
+            circle(cx - 5, cy - 6, 4f); circle(cx + 6, cy - 4, 3f);
+            line(cx - 12, cy + 10, cx - 10, cy + 3, 2f);
+            line(cx - 10, cy + 3, cx, cy + 3, 2f);
+            line(cx, cy + 3, cx + 2, cy + 10, 2f);
+            line(cx + 4, cy + 10, cx + 5, cy + 4, 2f);
+            line(cx + 5, cy + 4, cx + 12, cy + 4, 2f);
+            line(cx + 12, cy + 4, cx + 13, cy + 10, 2f);
+        } else if (index == tabs.size() + 2) {
+            line(cx - 9, cy - 12, cx + 5, cy - 12, 2f);
+            line(cx - 9, cy - 12, cx - 9, cy + 12, 2f);
+            line(cx - 9, cy + 12, cx + 9, cy + 12, 2f);
+            line(cx + 9, cy - 7, cx + 9, cy + 12, 2f);
+            line(cx + 5, cy - 12, cx + 9, cy - 7, 2f);
+            line(cx - 5, cy - 2, cx + 5, cy - 2, 2f);
+            line(cx - 5, cy + 4, cx + 5, cy + 4, 2f);
+        } else if (type == BaseModule.Type.COMBAT) {
             // Curved saber silhouette from the reference sidebar.
             GL11.glBegin(GL11.GL_POLYGON);
             GL11.glVertex2f(cx - 13, cy - 10); GL11.glVertex2f(cx - 9, cy - 7);
@@ -281,7 +297,7 @@ public final class SkeetGridGui extends GuiScreen {
         GL11.glPopMatrix();
     }
     private void sidebar(int mx, int my) {
-        for (int i = 0; i <= tabs.size(); i++) {
+        for (int i = 0; i <= tabs.size() + 2; i++) {
             int sy = tabY(i), sy2 = sy + tabStep() - 2;
             boolean active = i == tabs.size() ? settings : !settings && tabs.get(i) == tab;
             boolean hover = mx >= x + 5 && mx < x + SIDE && my >= sy && my < sy2;
@@ -305,6 +321,9 @@ public final class SkeetGridGui extends GuiScreen {
             } else if (hover) Gui.drawRect(x + 6, sy, x + SIDE, sy2, 0xFF1C1C1C);
             icon(i, x + 36, sy + tabStep() / 2 - 1,
                     active ? 0xFFBBBBBB : hover ? 0xFFAAAAAA : 0xFF747474);
+            if (hover && i > tabs.size())
+                text(i == tabs.size() + 1 ? "Friends" : "Configs",
+                        x + SIDE + 8, sy + tabStep() / 2 - 4, WHITE, .58f);
         }
     }
     private void shell(int mx, int my) {
@@ -666,8 +685,10 @@ public final class SkeetGridGui extends GuiScreen {
             dragging = true; dx = mx - x; dy = my - y; openMode = null; return;
         }
         if (popup == null && mx >= x + 5 && mx < x + SIDE + 1) {
-            for (int i = 0; i <= tabs.size(); i++) {
+            for (int i = 0; i <= tabs.size() + 2; i++) {
                 if (my >= tabY(i) && my < tabY(i) + tabStep() - 2) {
+                    if (i == tabs.size() + 1) { mc.displayGuiScreen(new GuiFriendsTab(this)); return; }
+                    if (i == tabs.size() + 2) { mc.displayGuiScreen(new GuiConfigsTab(this)); return; }
                     settings = i == tabs.size();
                     if (!settings) tab = tabs.get(i);
                     scroll = bareScroll = modeScroll = 0;

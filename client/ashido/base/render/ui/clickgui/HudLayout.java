@@ -131,6 +131,12 @@ public final class HudLayout {
         } catch (IOException e) { e.printStackTrace(); }
     }
 
+    public static synchronized void reload() {
+        VALUES.clear();
+        loaded = false;
+        load();
+    }
+
     public static synchronized void reset() {
         load();
         VALUES.clear();

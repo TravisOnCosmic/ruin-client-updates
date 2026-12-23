@@ -90,6 +90,13 @@ public final class VisualColors {
 
     public static synchronized void flush() { load(); save(); }
 
+    public static synchronized void reload() {
+        preferences.clear();
+        mainColor = 0xFF1FB4D9;
+        loaded = false;
+        load();
+    }
+
     public static int color(String module) {
         return usesMain(module) ? main() : custom(module);
     }
