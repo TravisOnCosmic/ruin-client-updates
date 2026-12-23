@@ -70,18 +70,18 @@ public class AutoSet extends BaseModule {
         n("Death God",3,1,Tier.LEGENDARY), n("Clarity",3,1,Tier.LEGENDARY),
         n("Valor",5,4,Tier.ULTIMATE), n("Angelic",5,4,Tier.ULTIMATE),
         n("Tank",4,4,Tier.ULTIMATE), n("Armored",4,4,Tier.LEGENDARY),
-        n("Overload",3,1,Tier.LEGENDARY), n("Deathbringer",3,1,Tier.LEGENDARY),
+        n("Hardened",3,1,Tier.ELITE), n("Resilience",4,1,Tier.ELITE),
+        n("Overload",3,1,Tier.LEGENDARY), n("Leadership",5,1,Tier.LEGENDARY),
+        n("Enchant Reflect",10,1,Tier.LEGENDARY), n("Deathbringer",3,1,Tier.LEGENDARY),
         n("Enlighted",3,1,Tier.LEGENDARY), n("Blood Lust",6,1,Tier.LEGENDARY),
-        n("Diminish",6,1,Tier.LEGENDARY), n("Plague Carrier",8,1,Tier.UNIQUE),
+        n("Diminish",6,1,Tier.LEGENDARY),
+        n("Voodoo",6,1,Tier.ELITE), n("Swarm",4,1,Tier.LEGENDARY),
+        n("Lucky",10,1,Tier.ULTIMATE), n("Plague Carrier",8,1,Tier.UNIQUE),
         n("Obsidianshield",1,1,Tier.ULTIMATE), n("Exterminator",3,1,Tier.LEGENDARY),
-        n("Cactus",2,1,Tier.ELITE), n("Gears",3,1,Tier.LEGENDARY),
+        n("Cactus",2,1,Tier.ELITE), n("Ghost",3,1,Tier.ULTIMATE),
+        n("Gears",3,1,Tier.LEGENDARY),
         n("Metaphysical",4,1,Tier.ULTIMATE), n("Ender Walker",5,1,Tier.ULTIMATE),
         n("Dodge",5,1,Tier.ULTIMATE), n("Rocket Escape",3,1,Tier.ELITE),
-        n("Rage",6,1,Tier.LEGENDARY), n("Silence",4,1,Tier.LEGENDARY),
-        n("Double Strike",3,1,Tier.LEGENDARY), n("Lifesteal",5,1,Tier.LEGENDARY),
-        n("Enrage",3,1,Tier.ULTIMATE), n("Solitude",3,1,Tier.ELITE),
-        n("Paralyze",4,1,Tier.ELITE), n("Execute",7,1,Tier.ELITE),
-        n("Insomnia",7,1,Tier.SIMPLE)
     };
     private static Need n(String s,int l,int c,Tier t){return new Need(s,l,c,t);}
     private static final Pattern SUCCESS = Pattern.compile("(?i)(\\d{1,3})\\s*%\\s*success(?:\\s+rate)?|success(?:\\s+rate)?\\s*:?\\s*(\\d{1,3})\\s*%");
@@ -199,11 +199,11 @@ public class AutoSet extends BaseModule {
     }
     @EventImpl public void onOverlay(RenderEvent.IngameOverlayEvent e) {
         if(!e.isPost() || mc.thePlayer==null || !cacheLoaded)return;
-        int complete=0; for(Need n:NEEDS)complete+=Math.min(goal(n),owned(n));
+        int complete=0, total=0; for(Need n:NEEDS){complete+=Math.min(goal(n),owned(n));total+=goal(n);}
         int x=8,y=70; Gui.drawRect(x,y,x+162,y+57,0xB0181224);
         Gui.drawRect(x+5,y+19,x+157,y+23,0xFF30283D);
-        Gui.drawRect(x+5,y+19,x+5+152*complete/(43*targetSets),y+23,0xFFA45BE8);
-        mc.fontRendererObj.drawStringWithShadow("AutoSet  "+complete+"/"+(43*targetSets)+(vaultsScanned?"":" (cached)"),x+5,y+5,0xFFE1C5FF);
+        Gui.drawRect(x+5,y+19,x+5+152*complete/Math.max(1,total),y+23,0xFFA45BE8);
+        mc.fontRendererObj.drawStringWithShadow("AutoSet  "+complete+"/"+total+(vaultsScanned?"":" (cached)"),x+5,y+5,0xFFE1C5FF);
         mc.fontRendererObj.drawStringWithShadow("Opened: "+booksOpened+"  Spent: "+xpSpent,x+5,y+27,0xFFFFFFFF);
         mc.fontRendererObj.drawStringWithShadow(status,x+5,y+40,0xFFCCCCCC);
     }
@@ -352,7 +352,7 @@ public class AutoSet extends BaseModule {
         for(int i=0;i<list.tagCount();i++)b.append(clean(list.getStringTagAt(i))).append('\n');
         return b.toString();
     }
-    private static String roman(int level){return new String[]{"","I","II","III","IV","V","VI","VII","VIII"}[level];}
+    private static String roman(int level){return new String[]{"","I","II","III","IV","V","VI","VII","VIII","IX","X"}[level];}
     private int success(ItemStack s){Matcher m=SUCCESS.matcher(lore(s));return m.find()?Integer.parseInt(m.group(1)!=null?m.group(1):m.group(2)):-1;}
     // Compare enchantment names independently of spacing and formatting.
     private static String enchantKey(String raw) {
@@ -391,8 +391,10 @@ public class AutoSet extends BaseModule {
     }
     // Armor part order: boots, leggings, chestplate, helmet. Targets are main inventory slots.
     private static final int[][] ARMOR_PLAN = {
-        {17,18,19,20,21,4,5,6,7}, {4,5,6,7,13,14,15,16},
-        {8,9,10,11,12,4,5,6,7}, {0,1,2,3,4,5,6,7}
+        {24,25,26,27,28,29,4,5,6,7},
+        {17,18,19,20,21,22,23,4,5,6,7},
+        {10,11,12,13,14,15,16,4,5,6,7},
+        {0,1,2,3,8,9,4,5,6,7}
     };
     private final OptionValue applyArmor = new OptionValue("Apply Armor", true);
     private int armorPhase, armorPart, armorSource, armorWindow;
@@ -789,18 +791,7 @@ public class AutoSet extends BaseModule {
         }
         return false;
     }
-    // NEEDS is ordered with armor first and sword requirements last.
-    private static final int ARMOR_NEED_COUNT = 22;
-    private boolean armorComplete(){
-        for(int i=0;i<ARMOR_NEED_COUNT;i++){
-            Need n=NEEDS[i];
-            if(owned(n)<goal(n))return false;
-        }
-        return true;
-    }
-    private Need[] activeNeeds(){
-        return armorComplete() && (!applyArmor.getValue() || armorApplied())?NEEDS:Arrays.copyOf(NEEDS,ARMOR_NEED_COUNT);
-    }
+    private Need[] activeNeeds(){return NEEDS;}
     private Tier missingTier(){
         Tier best=null;
         for(Need need:activeNeeds())if(owned(need)<goal(need) && (best==null || need.tier.cost<best.cost))best=need.tier;
@@ -1242,6 +1233,6 @@ public class AutoSet extends BaseModule {
         if(startingBatch && autoGrind.getValue() && exactXP<(int)grindXP.getValue()){beginGrind(selected.batchCost(),false);return;}
         startingBatch=false;
         if(exactXP<selected.batchCost()){beginGrind(selected.batchCost(),false);return;}
-        status=(armorComplete()?"Sword: ":"Armor: ")+"buying 16x "+selected;waitingMenu=true;deadline=now+4000;mc.thePlayer.sendChatMessage("/enchanter");
+        status="Armor: buying 16x "+selected;waitingMenu=true;deadline=now+4000;mc.thePlayer.sendChatMessage("/enchanter");
     }
 }
