@@ -299,7 +299,8 @@ public final class SkeetGridGui extends GuiScreen {
     private void sidebar(int mx, int my) {
         for (int i = 0; i <= tabs.size() + 2; i++) {
             int sy = tabY(i), sy2 = sy + tabStep() - 2;
-            boolean active = i == tabs.size() ? settings : !settings && tabs.get(i) == tab;
+            boolean active = i == tabs.size() ? settings
+                    : i < tabs.size() && !settings && tabs.get(i) == tab;
             boolean hover = mx >= x + 5 && mx < x + SIDE && my >= sy && my < sy2;
             if (active) {
                 Gui.drawRect(x + 6, sy, x + SIDE, sy2, 0xFF070707);
