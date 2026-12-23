@@ -11,7 +11,7 @@ import net.minecraft.entity.player.EntityPlayer;
 public class Sprint extends BaseModule {
 	private static Sprint instance;
 	public static OptionValue flyBoost = new OptionValue("Fly Boost", true);
-	public static SliderValue flyBoostAmount = new SliderValue("Fly Boost Amount", 2.0f, 1.0f, 10.0f, 0.5f);
+	public static SliderValue flyBoostAmount = new SliderValue("Fly Boost Amount", 2.0f, 1.0f, 10.0f, 0.1f);
 
 	public Sprint() {
 		instance = this;
