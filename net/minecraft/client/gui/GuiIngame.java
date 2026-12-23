@@ -174,6 +174,13 @@ public class GuiIngame extends Gui {
 
 		if (this.mc.playerController.shouldDrawHUD()) {
 			this.renderPlayerStats(scaledresolution);
+			if (HUD.crosshairHealthActive() && this.mc.currentScreen == null
+					&& this.mc.gameSettings.thirdPersonView < 1 && this.showCrosshair()) {
+				float health = this.mc.thePlayer.getHealth();
+				String healthText = health == (int) health ? Integer.toString((int) health) : Float.toString(health);
+				int textX = i / 2 - this.getFontRenderer().getStringWidth(healthText) / 2;
+				this.getFontRenderer().drawStringWithShadow(healthText, textX, j / 2 + 11, 0xFFFF5555);
+			}
 		}
 
 		GlStateManager.disableBlend();
@@ -643,17 +650,7 @@ public class GuiIngame extends Gui {
 			}
 
 			this.mc.mcProfiler.endStartSection("health");
-			boolean compactHearts = HUD.crosshairHeartsActive() && this.mc.currentScreen == null;
-			int heartCount = MathHelper.ceiling_float_int(f / 2.0F);
-			if (compactHearts) {
-				float heartSize = Math.max(0.35F, Math.min(1.0F, HUD.crosshairHeartSize.getValue()));
-				GL11.glPushMatrix();
-				GL11.glTranslatef(p_180477_1_.getScaledWidth() / 2.0F,
-						p_180477_1_.getScaledHeight() / 2.0F + 11.0F, 0.0F);
-				GL11.glScalef(heartSize, heartSize, 1.0F);
-			}
-
-			for (int j5 = (compactHearts ? heartCount : MathHelper.ceiling_float_int((f + f1) / 2.0F)) - 1; j5 >= 0; --j5) {
+			for (int j5 = MathHelper.ceiling_float_int((f + f1) / 2.0F) - 1; j5 >= 0; --j5) {
 				int k5 = 16;
 
 				if (entityplayer.isPotionActive(Potion.poison)) {
@@ -663,26 +660,16 @@ public class GuiIngame extends Gui {
 				}
 
 				int k3 = MathHelper.ceiling_float_int((float) (j5 + 1) / 10.0F) - 1;
-				int heartsInRow = Math.min(10, heartCount - k3 * 10);
-				int l3 = compactHearts ? -(heartsInRow * 8) / 2 + j5 % 10 * 8 : i1 + j5 % 10 * 8;
-				int i4 = compactHearts ? k3 * 9 : k1 - k3 * i2;
+				int l3 = i1 + j5 % 10 * 8;
+				int i4 = k1 - k3 * i2;
 
 				byte b1 = 0;
 
-				if (!compactHearts && entityplayer.worldObj.getWorldInfo().isHardcoreModeEnabled()) {
+				if (entityplayer.worldObj.getWorldInfo().isHardcoreModeEnabled()) {
 					b1 = 5;
 				}
 
 				this.drawTexturedModalRect(l3, i4, 16, 9 * b1, 9, 9);
-				if (compactHearts) {
-					if (j5 * 2 + 1 < i) {
-						this.drawTexturedModalRect(l3, i4, 52, 0, 9, 9);
-					} else if (j5 * 2 + 1 == i) {
-						this.drawTexturedModalRect(l3, i4, 61, 0, 9, 9);
-					}
-					continue;
-				}
-
 				if (f2 <= 0.0F) {
 					if (j5 * 2 + 1 < i) {
 						this.drawTexturedModalRect(l3, i4, k5 + 36, 9 * b1, 9, 9);
@@ -700,10 +687,6 @@ public class GuiIngame extends Gui {
 
 					f2 -= 2.0F;
 				}
-			}
-
-			if (compactHearts) {
-				GL11.glPopMatrix();
 			}
 
 			Entity entity = entityplayer.ridingEntity;

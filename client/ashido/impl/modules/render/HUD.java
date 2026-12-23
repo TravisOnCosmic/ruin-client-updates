@@ -60,11 +60,10 @@ public class HUD extends BaseModule
     public static OptionValue compass = new OptionValue("Compass", true);
     public static OptionValue bpsCounter = new OptionValue("BPS Counter", true);
     public static OptionValue keystrokes = new OptionValue("Keystrokes", false);
-    public static OptionValue crosshairHearts = new OptionValue("Crosshair Hearts", false);
-    public static SliderValue crosshairHeartSize = new SliderValue("Crosshair Heart Size", 0.65f, 0.35f, 1.0f, 0.05f);
+    public static OptionValue crosshairHealth = new OptionValue("Crosshair Health", false);
     private static HUD activeHud;
-    public static boolean crosshairHeartsActive() {
-        return activeHud != null && activeHud.isEnabled() && crosshairHearts.getValue();
+    public static boolean crosshairHealthActive() {
+        return activeHud != null && activeHud.isEnabled() && crosshairHealth.getValue();
     }
     public static ModeValue style = new ModeValue("HUD Mode",
             new String[] {"Clean", "Exhibition", "Reborn", "Classic"}, "Clean");
@@ -129,8 +128,7 @@ public class HUD extends BaseModule
         addValue(compass);
         addValue(bpsCounter);
         addValue(keystrokes);
-        addValue(crosshairHearts);
-        addValue(crosshairHeartSize);
+        addValue(crosshairHealth);
         addValue(hudScale);
         addValue(arrayWaveColors);
         addValue(arrayWaveSpeed);
