@@ -12,6 +12,8 @@ import client.ashido.base.verify.packet.impl.ServerPingAlliesPacket;
 import client.ashido.base.verify.packet.impl.PermissionRequestPacket;
 import client.ashido.base.verify.packet.impl.SessionKeyPacket;
 import client.ashido.base.verify.packet.impl.WorldNameRequestPacket;
+import client.ashido.base.verify.packet.impl.AllowedEmotesPacket;
+import client.ashido.base.verify.packet.impl.ShowEmotePacket;
 
 /**
  * Packet ID table lifted straight from CCVerify's PacketCommons.bootstrap().
@@ -78,8 +80,10 @@ public final class PacketRegistry {
      *    2 PacketInChunkClaim
      */
     static {
+        register((short) 25, AllowedEmotesPacket.class);
         register((short) 33, SessionKeyPacket.class);
         register((short) 36, ServerPingAlliesPacket.class);
+        register((short) 45, ShowEmotePacket.class);
         registerOut((short) 12, PingAlliesPacket.class);
         registerOut((short) 7, HandshakePacket.class);
         registerOut((short) 9, ClientStatusPacket.class);
