@@ -74,12 +74,14 @@ public final class ModuleManager
 		moduleList.add(new WaterSpeed());
 		moduleList.add(new NoSlow());
 		moduleList.add(new TargetStrafe());
+		moduleList.add(new SafeWalk());
 		
 		/* Player */
 		moduleList.add(new Freecam());
 		moduleList.add(new RideMove());
 		moduleList.add(new Phase());
 		moduleList.add(new InvMove());
+		moduleList.add(new FastPlace());
         moduleList.add(new AutoSet());
         moduleList.add(new PingAllies());
         moduleList.add(new TakeTheL());

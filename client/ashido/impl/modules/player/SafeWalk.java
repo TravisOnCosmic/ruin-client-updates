@@ -1,29 +1,22 @@
 package client.ashido.impl.modules.player;
 
-import org.lwjgl.input.Keyboard;
-
-import client.ashido.base.event.EventImpl;
 import client.ashido.base.module.BaseModule;
-import client.ashido.base.module.BaseModule.Type;
-import client.ashido.impl.events.PlayerTickEvent;
-import net.minecraft.client.gui.GuiChat;
+import net.minecraft.entity.Entity;
 
-public class SafeWalk extends BaseModule {
-	
-	public SafeWalk() {
-		setType(Type.PLAYER);
-	}
-	
-	@EventImpl
-	public void onUpdate(PlayerTickEvent e) {
-		if (e.isPre()) {
-	            if (SafeWalk.mc.gameSettings.keyBindJump.pressed || !SafeWalk.mc.thePlayer.onGround) {
-	                e.setCancelled(false);
-	            }
-	            else {
-	                e.setCancelled(true);
-		
-		}
-	}
-	}
+/** Uses vanilla's sneak edge clamp locally without changing sneak packets. */
+public final class SafeWalk extends BaseModule {
+    private static SafeWalk instance;
+
+    public SafeWalk() {
+        instance = this;
+        setName("SafeWalk");
+        setType(Type.MOVEMENT);
+    }
+
+    public static boolean shouldPreventEdge(Entity entity) {
+        return instance != null && instance.isEnabled() && mc.thePlayer != null
+                && entity == mc.thePlayer && !mc.gameSettings.keyBindJump.isKeyDown()
+                && !mc.thePlayer.capabilities.isFlying && !mc.thePlayer.isSpectator()
+                && mc.thePlayer.ridingEntity == null;
+    }
 }
