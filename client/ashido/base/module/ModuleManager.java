@@ -82,6 +82,7 @@ public final class ModuleManager
 		moduleList.add(new InvMove());
         moduleList.add(new AutoSet());
         moduleList.add(new PingAllies());
+        moduleList.add(new TakeTheL());
 		
 		/* Render */
 		moduleList.add(new Animations());
