@@ -60,7 +60,7 @@ public final class ThrowPot extends BaseModule {
         }
 
         long now = System.currentTimeMillis();
-        if (now - lastThrow < THROW_DELAY_MS) return;
+        if (now - lastThrow < FastUse.throwInterval(THROW_DELAY_MS)) return;
 
         int slot = findSingleSplashPotion(now);
         if (slot < 0) {

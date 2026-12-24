@@ -58,6 +58,7 @@ import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 
 import client.ashido.base.Client;
 import client.ashido.impl.modules.player.FastPlace;
+import client.ashido.impl.modules.combat.FastUse;
 import client.ashido.impl.events.GameTickEvent;
 import client.ashido.impl.events.KeyboardEvent;
 import client.ashido.impl.events.MouseEvent;
@@ -1569,7 +1570,8 @@ public class Minecraft implements IThreadListener, IPlayerUsage
     {
         if (!this.playerController.func_181040_m())
         {
-            this.rightClickDelayTimer = FastPlace.placementDelay(this.thePlayer.inventory.getCurrentItem());
+            ItemStack held = this.thePlayer.inventory.getCurrentItem();
+            this.rightClickDelayTimer = FastUse.rightClickDelay(held, FastPlace.placementDelay(held));
             boolean flag = true;
             ItemStack itemstack = this.thePlayer.inventory.getCurrentItem();
 
