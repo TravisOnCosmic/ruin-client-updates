@@ -148,18 +148,29 @@ public class Client {
                 String bind = mod.getBind();
                 if (bind == null || bind.isEmpty() || "NONE".equalsIgnoreCase(bind)) continue;
                 if (KeyboardUtils.stringToKeycode(bind.toUpperCase()) != e.key) continue;
-                if (mod instanceof client.ashido.impl.modules.combat.ThrowPot) {
-                    ((client.ashido.impl.modules.combat.ThrowPot)mod).onThrowKey();
-                } else if (mod instanceof client.ashido.impl.modules.player.PingAllies) {
-                    ((client.ashido.impl.modules.player.PingAllies)mod).onPingKey();
-                } else {
-                    mod.toggle();
-                }
+                activateBoundModule(mod);
             }
+		}
+
+		private void activateBoundModule(BaseModule mod) {
+			if (mod instanceof client.ashido.impl.modules.combat.ThrowPot) {
+				((client.ashido.impl.modules.combat.ThrowPot)mod).onThrowKey();
+			} else if (mod instanceof client.ashido.impl.modules.player.PingAllies) {
+				((client.ashido.impl.modules.player.PingAllies)mod).onPingKey();
+			} else {
+				mod.toggle();
+			}
 		}
 		
 		@EventImpl(0)
 		public void onMouse(MouseEvent e) {
+			if (e.button == 3 || e.button == 4) {
+				if (!Mouse.getEventButtonState() || Minecraft.getMinecraft().currentScreen != null) return;
+				for (BaseModule mod : ModuleManager.getModules()) {
+					if (KeyboardUtils.matchesMouseButton(mod.getBind(), e.button)) activateBoundModule(mod);
+				}
+				return;
+			}
 			// Event is fired for both press and release (and for wheel events).
 			// Button 2 is the middle mouse button in LWJGL.
 			if (e.button != 2 || !Mouse.getEventButtonState()) return;

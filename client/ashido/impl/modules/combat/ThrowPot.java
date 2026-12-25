@@ -1,7 +1,6 @@
 package client.ashido.impl.modules.combat;
 
 import java.util.Arrays;
-import org.lwjgl.input.Keyboard;
 import client.ashido.base.event.EventImpl;
 import client.ashido.base.module.BaseModule;
 import client.ashido.base.utilities.KeyboardUtils;
@@ -46,8 +45,7 @@ public final class ThrowPot extends BaseModule {
     public void onGameTick(GameTickEvent event) {
         String bind = getBind();
         if (bind == null || bind.isEmpty() || "NONE".equalsIgnoreCase(bind)) return;
-        int key = KeyboardUtils.stringToKeycode(bind.toUpperCase(java.util.Locale.ROOT));
-        if (key > 0 && Keyboard.isKeyDown(key)) onThrowKey();
+        if (KeyboardUtils.isBindDown(bind)) onThrowKey();
     }
 
     public void onThrowKey() {

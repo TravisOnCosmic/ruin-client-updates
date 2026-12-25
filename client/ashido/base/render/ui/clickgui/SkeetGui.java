@@ -17,6 +17,7 @@ import client.ashido.base.value.types.ModeValue;
 import client.ashido.base.value.types.OptionValue;
 import client.ashido.base.value.types.SliderValue;
 import client.ashido.base.utilities.RuinFonts;
+import client.ashido.base.utilities.KeyboardUtils;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 
@@ -234,8 +235,14 @@ public final class SkeetGui extends GuiScreen {
             checkbox(x + SIDEBAR + 17, ry + 5, module.isEnabled(),
                     mouseX >= x + SIDEBAR + 14 && mouseX < x + SIDEBAR + 31
                     && mouseY >= ry && mouseY < ry + ROW_HEIGHT);
-            text(fit(module.getName(), LIST - 49, 0.71F),
+            String bind = module.getBind();
+            String bindTag = bind == null || bind.isEmpty() || "NONE".equalsIgnoreCase(bind)
+                    ? "" : "[" + bind + "]";
+            int tagWidth = textWidth(bindTag, 0.60F);
+            text(fit(module.getName(), LIST - 54 - tagWidth, 0.71F),
                     x + SIDEBAR + 31, ry + 4, module == selected ? TEXT : MUTED, 0.71F);
+            if (!bindTag.isEmpty())
+                text(bindTag, contentX() - 12 - tagWidth, ry + 4, MUTED, 0.60F);
         }
 
         int px = contentX() + 18;
@@ -363,6 +370,12 @@ public final class SkeetGui extends GuiScreen {
     }
 
     @Override protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException {
+        if (waitingForBind && selected != null && (button == 3 || button == 4)) {
+            selected.setBind(KeyboardUtils.mouseButtonName(button));
+            waitingForBind = false;
+            ModuleManager.save();
+            return;
+        }
         if (openMode != null && button == 0) {
             int[] bounds = modeDropdownBounds();
             if (bounds != null && mouseX >= bounds[0] && mouseX < bounds[2]

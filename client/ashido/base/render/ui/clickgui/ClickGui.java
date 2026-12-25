@@ -685,6 +685,14 @@ public class ClickGui extends GuiScreen {
 
     @Override
     public void mouseClicked(final int mx, final int my, final int button) throws IOException {
+        if (button == 3 || button == 4) {
+            for (final Tab tab : tabs) for (final ElementButton b : tab.buttons) {
+                if (b.bindMouseButton(button)) {
+                    ModuleManager.save();
+                    return;
+                }
+            }
+        }
         if (waypointNameField != null) {
             onWaypointDialogClick(mx, my, button);
             return; // Prevent the click from reaching settings or module cards.

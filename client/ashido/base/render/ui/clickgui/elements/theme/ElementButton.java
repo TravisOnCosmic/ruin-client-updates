@@ -5,6 +5,7 @@ import java.util.List;
 import org.lwjgl.input.Keyboard;
 
 import client.ashido.base.module.BaseModule;
+import client.ashido.base.utilities.KeyboardUtils;
 import client.ashido.base.render.ui.clickgui.elements.theme.mini.MiniElement;
 import client.ashido.base.render.ui.clickgui.elements.theme.mini.MiniMode;
 import client.ashido.base.render.ui.clickgui.elements.theme.mini.MiniSlider;
@@ -79,6 +80,15 @@ public class ElementButton {
     }
 
     public void cancelBind() { waitingForBind = false; }
+
+    public boolean bindMouseButton(int button) {
+        if (!waitingForBind) return false;
+        String name = KeyboardUtils.mouseButtonName(button);
+        if (name == null) return false;
+        mod.setBind(name);
+        waitingForBind = false;
+        return true;
+    }
 
 
 	public void setExpanded(final boolean expanded) {

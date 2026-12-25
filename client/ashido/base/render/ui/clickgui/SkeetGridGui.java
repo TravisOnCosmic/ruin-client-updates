@@ -21,6 +21,7 @@ import client.ashido.base.render.ui.clickgui.util.Theme;
 import client.ashido.base.target.Friend;
 import client.ashido.base.target.Targets;
 import client.ashido.base.utilities.RuinFonts;
+import client.ashido.base.utilities.KeyboardUtils;
 import client.ashido.base.value.BaseValue;
 import client.ashido.base.value.types.ModeValue;
 import client.ashido.base.value.types.OptionValue;
@@ -591,7 +592,7 @@ public final class SkeetGridGui extends GuiScreen {
         if (popup != null) drawPopup(mx, my);
         drawDropdown(mx, my);
         if (waitingForBind && binding != null)
-            text("Press a key for " + binding.getName(), left(), y + h - 9, VisualColors.main(), .61f);
+            text("Press a key or MB4/MB5 for " + binding.getName(), left(), y + h - 9, VisualColors.main(), .61f);
         } finally {
             GL11.glPopMatrix();
         }
@@ -600,13 +601,20 @@ public final class SkeetGridGui extends GuiScreen {
     private void drawCard(BaseModule mod, int cx, int cy, int cw, int mx, int my) {
         List<BaseValue> vals = values(mod);
         frame(cx, cy, cx + cw, cy + displayHeight(mod));
-        String name = fit(mod.getName(), cw - 45, .69f);
+        String bind = mod.getBind();
+        String bindTag = bind == null || bind.isEmpty() || "NONE".equalsIgnoreCase(bind)
+                ? "" : "[" + bind + "]";
+        int tagWidth = width(bindTag, .56f);
+        String name = fit(mod.getName(), Math.max(22, cw - 30 - tagWidth), .69f);
         Gui.drawRect(cx + 8, cy, cx + 14 + width(name, .69f), cy + 3, PANEL);
         text(name, cx + 11, cy - 5, WHITE, .69f);
+        if (!bindTag.isEmpty()) {
+            Gui.drawRect(cx + cw - tagWidth - 13, cy, cx + cw - 6, cy + 3, PANEL);
+            text(bindTag, cx + cw - tagWidth - 10, cy - 5, GRAY, .56f);
+        }
         check(cx + 8, cy + 12, mod.isEnabled(),
                 mx >= cx + 6 && mx < cx + cw - 5 && my >= cy + 9 && my < cy + 29);
         text("Enable", cx + 21, cy + 11, GRAY, .64f);
-        String bind = mod.getBind();
         if (true) {
             gear(cx + cw - 15, cy + 17, 6f, mx >= cx + cw - 25 && mx < cx + cw - 5
                     && my >= cy + 8 && my < cy + 29 ? VisualColors.main() : GRAY);
@@ -692,7 +700,12 @@ public final class SkeetGridGui extends GuiScreen {
         for (int i = 0; i < cols && bareScroll + i < plain.size(); i++) {
             BaseModule mod = plain.get(bareScroll + i);
             int ax = px + 10 + cell * i;
-            text(fit(mod.getName(), cell - 10, .64f), ax, py + 14, WHITE, .64f);
+            String bind = mod.getBind();
+            String bindTag = bind == null || bind.isEmpty() || "NONE".equalsIgnoreCase(bind)
+                    ? "" : "[" + bind + "]";
+            int tagWidth = width(bindTag, .55f);
+            text(fit(mod.getName(), Math.max(18, cell - tagWidth - 14), .64f), ax, py + 14, WHITE, .64f);
+            if (!bindTag.isEmpty()) text(bindTag, ax + cell - tagWidth - 4, py + 14, GRAY, .55f);
             check(ax, py + 31, mod.isEnabled(), mx >= ax && mx < ax + cell - 3
                     && my >= py + 27 && my < py + 52);
             text("Enable", ax + 12, py + 30, GRAY, .61f);
@@ -833,6 +846,12 @@ public final class SkeetGridGui extends GuiScreen {
     }
 
     @Override protected void mouseClicked(int mx, int my, int button) throws IOException {
+        if (waitingForBind && binding != null && (button == 3 || button == 4)) {
+            binding.setBind(KeyboardUtils.mouseButtonName(button));
+            waitingForBind = false;
+            ModuleManager.save();
+            return;
+        }
         mx = (int)(mx / SCALE);
         my = (int)(my / SCALE);
         if (button == 0 && openMode != null) {
