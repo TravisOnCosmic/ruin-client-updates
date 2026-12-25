@@ -40,6 +40,11 @@ public final class CosmicArmorSetTint {
         if (CosmicItemSkinResolver.isOmniArmor(item)) return COLORS.get("PVP_OMNI_HACK");
         if (!item.hasTagCompound()) return null;
         NBTTagCompound tag = item.getTagCompound();
+        NBTTagCompound cosmic = tag.getCompoundTag("cosmicData");
+        if (cosmic.hasKey("tintColor", 8)) {
+            try { return Integer.decode(cosmic.getString("tintColor")); }
+            catch (NumberFormatException ignored) { }
+        }
         if (!tag.hasKey("display",10)) return null;
         NBTTagCompound display = tag.getCompoundTag("display");
         if (!display.hasKey("Lore",9)) return null;
@@ -75,6 +80,18 @@ public final class CosmicArmorSetTint {
         return null;
     }
     private static String normalize(String s){return s.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9_]", "");}
+    /** Bring medium-bright set colours up to the vivid palette used by Cosmic. */
+    public static int vividColor(int color) {
+        int red = (color >> 16) & 255;
+        int green = (color >> 8) & 255;
+        int blue = color & 255;
+        int max = Math.max(red, Math.max(green, blue));
+        if (max < 96 || max == 255) return color;
+        float scale = 255.0F / max;
+        return (color & 0xFF000000) | Math.min(255, Math.round(red * scale)) << 16
+                | Math.min(255, Math.round(green * scale)) << 8
+                | Math.min(255, Math.round(blue * scale));
+    }
     public static Integer colorForPlayer(EntityPlayer player){
         for(int slot=3;slot>=0;slot--){
             Integer color=colorForItem(player.getCurrentArmor(slot));

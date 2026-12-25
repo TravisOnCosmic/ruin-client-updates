@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import client.ashido.base.render.GlintSettings;
+import client.ashido.impl.events.renderer.CosmicArmorSetTint;
 import client.ashido.impl.events.renderer.CosmicBakedSkins;
 import client.ashido.impl.events.renderer.CosmicItemEffects;
 import client.ashido.impl.events.renderer.CosmicItemText;
@@ -185,8 +186,9 @@ public class RenderItem implements IResourceManagerReloadListener {
 				this.renderModel(model, stack);
 				CosmicItemEffects.Effect cosmicEffect = CosmicItemEffects.resolve(stack);
 				if (cosmicEffect != null) {
-					if (cosmicEffect.itemColor != null) renderCosmicColor(model, cosmicEffect.itemColor, 770);
-					if (cosmicEffect.setColor != null) renderCosmicColor(model, cosmicEffect.setColor, 768);
+					if (cosmicEffect.itemColor != null) renderCosmicColor(model, cosmicEffect.itemColor,
+							770, cosmicEffect.setColor == null);
+					if (cosmicEffect.setColor != null) renderCosmicColor(model, cosmicEffect.setColor, 768, true);
 				}
 
 				if (allowGlint && (GlintSettings.POTIONS.isEnabled() || !(stack.getItem() instanceof ItemPotion))
@@ -201,11 +203,12 @@ public class RenderItem implements IResourceManagerReloadListener {
 	}
 
 	/** Static color passes preserve the base book or pet item model. */
-	private void renderCosmicColor(IBakedModel model, int color, int sourceBlend) {
+	private void renderCosmicColor(IBakedModel model, int color, int sourceBlend, boolean flatTint) {
 		if (Config.isShaders() && Shaders.isShadowPass) return;
 		int matrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
 		int depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
 		boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+		boolean texture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
 		boolean lighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
 		boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
 		int srcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
@@ -219,6 +222,15 @@ public class RenderItem implements IResourceManagerReloadListener {
 			GlStateManager.depthFunc(GL11.GL_EQUAL);
 			GlStateManager.disableLighting();
 			GlStateManager.enableBlend();
+			if (flatTint) {
+				GlStateManager.disableTexture2D();
+				OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
+						GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+				int opacity = ((color >>> 24) & 255) * 216 / 255;
+				renderModel(model, (CosmicArmorSetTint.vividColor(color) & 0x00FFFFFF)
+						| (opacity << 24));
+				GlStateManager.enableTexture2D();
+			}
 			OpenGlHelper.glBlendFunc(sourceBlend, 1, sourceBlend, 1);
 			textureManager.bindTexture(RES_ITEM_GLINT);
 			if (Config.isShaders() && !renderItemGui) ShadersRender.renderEnchantedGlintBegin();
@@ -231,6 +243,7 @@ public class RenderItem implements IResourceManagerReloadListener {
 			GlStateManager.depthFunc(depthFunc);
 			GlStateManager.depthMask(depthMask);
 			OpenGlHelper.glBlendFunc(srcRgb, dstRgb, srcAlpha, dstAlpha);
+			if (texture) GlStateManager.enableTexture2D(); else GlStateManager.disableTexture2D();
 			if (lighting) GlStateManager.enableLighting(); else GlStateManager.disableLighting();
 			if (blend) GlStateManager.enableBlend(); else GlStateManager.disableBlend();
 			textureManager.bindTexture(TextureMap.locationBlocksTexture);

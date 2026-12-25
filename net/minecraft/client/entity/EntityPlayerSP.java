@@ -369,6 +369,10 @@ public class EntityPlayerSP extends AbstractClientPlayer
      */
     public void sendChatMessage(String message)
     {
+    	String lower = message.trim().toLowerCase(java.util.Locale.ROOT);
+    	if (lower.equals("/ah") || lower.startsWith("/ah ")
+    	        || lower.equals("/auction") || lower.startsWith("/auction "))
+    		GuiChest.markAuctionCommand();
        	if (CommandManager.isCommand(message)) {
        		if (message.equalsIgnoreCase(Client.prefix))
     			StringUtils.sendClientMessage("Unknown command! Use " + Client.prefix + "help for list of commands.");
