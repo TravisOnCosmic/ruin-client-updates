@@ -20,6 +20,7 @@ if (-not (Test-Path -LiteralPath $sourceIndex -PathType Leaf)) {
 foreach ($file in @($clientJar, $launcherJar)) {
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing build file: $file" }
 }
+& (Join-Path $PSScriptRoot 'stamp-presence.ps1') -JarPath $clientJar
 
 $index = Get-Content -LiteralPath $sourceIndex -Raw | ConvertFrom-Json
 $objects = @($index.objects.PSObject.Properties | ForEach-Object { $_.Value.hash } | Sort-Object -Unique)
@@ -32,6 +33,20 @@ foreach ($hash in $objects) {
 
 Copy-Item -LiteralPath $clientJar -Destination (Join-Path $app 'RuinClient.jar') -Force
 Copy-Item -LiteralPath $launcherJar -Destination (Join-Path $app 'RuinLauncher.jar') -Force
+$presenceConfig = Join-Path $app 'Ruin\presence.properties'
+if ($env:RUIN_PRESENCE_API_ORIGIN -and $env:RUIN_PRESENCE_ENROLLMENT_KEY) {
+    $origin = $env:RUIN_PRESENCE_API_ORIGIN.TrimEnd('/')
+    if ($origin -notmatch '^https://[^/]+$') { throw 'RUIN_PRESENCE_API_ORIGIN must be an HTTPS origin.' }
+    if ($env:RUIN_PRESENCE_ENROLLMENT_KEY -notmatch '^[A-Za-z0-9_-]{32,128}$') {
+        throw 'RUIN_PRESENCE_ENROLLMENT_KEY must be a 32–128 character URL-safe token.'
+    }
+    New-Item -ItemType Directory -Path (Split-Path -Parent $presenceConfig) -Force | Out-Null
+    $configText = "endpoint=$origin`nenrollmentKey=$env:RUIN_PRESENCE_ENROLLMENT_KEY`ncredential=`n"
+    [System.IO.File]::WriteAllText($presenceConfig, $configText, [System.Text.UTF8Encoding]::new($false))
+} elseif (Test-Path -LiteralPath $presenceConfig -PathType Leaf) {
+    # Do not accidentally reuse credentials from an earlier share build.
+    Remove-Item -LiteralPath $presenceConfig -Force
+}
 New-Item -ItemType Directory -Path (Split-Path -Parent $destinationIndex) -Force | Out-Null
 Copy-Item -LiteralPath $sourceIndex -Destination $destinationIndex -Force
 foreach ($hash in $objects) {

@@ -39,7 +39,7 @@ public class Sprint extends BaseModule {
 	}
 
 	public static float verticalFlyBoostMultiplier(EntityPlayer player) {
-		return flyBoostActive(player) ? 3.0f : 1.0f;
+		return flyBoostActive(player) ? 4f : 1.0f;
 	}
 	
 	@EventImpl
@@ -52,6 +52,10 @@ public class Sprint extends BaseModule {
 					if (mc.thePlayer.moveForward > 0)
 						
 						mc.thePlayer.setSprinting(true);
+					else 
+						//mc.thePlayer.sendChatMessage(".cosmicemote force take_the_l");
+
+		
 				break;
 			case "Omni":
 				if (!mc.thePlayer.isSneaking() && (mc.thePlayer.getFoodStats().getFoodLevel() > 6 || mc.thePlayer.capabilities.allowFlying))

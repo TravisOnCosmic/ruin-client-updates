@@ -45,6 +45,9 @@ public class StorageESP extends BaseModule {
 
 	@EventImpl
 	public void onRender(RenderEvent.RenderWorldEvent e) {
+		if (mc.theWorld == null || mc.thePlayer == null) return;
+		// The world event already has the camera transform. Rebuilding it for
+		// every chest is expensive and changes the projection mid-render.
 		for (final Object o : mc.theWorld.loadedTileEntityList) {
 			if (o instanceof TileEntityChest) {
 				final TileEntityLockable storage = (TileEntityLockable) o;
@@ -52,7 +55,6 @@ public class StorageESP extends BaseModule {
 						storage.getPos().getZ());
 			}
 		}
-
 	}
 
 	public void drawESPOnStorage(final TileEntityLockable storage, final double x, final double y, final double z) {
@@ -76,7 +78,6 @@ public class StorageESP extends BaseModule {
 		GL11.glPushMatrix();
 		pre3D();
 		GlStateManager.disableDepth();
-		mc.entityRenderer.setupCameraTransform(mc.timer.renderPartialTicks, 2);
 		int col = VisualColors.color("StorageESP");
         float red2 = (col >> 16 & 255) / 255.0F;
         float green2 = (col >> 8 & 255) / 255.0F;

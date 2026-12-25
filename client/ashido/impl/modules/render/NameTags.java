@@ -217,19 +217,19 @@ public class NameTags extends BaseModule
 	            final double onePercent = max / 100;
 	            final double currentPercent = onePercent * current;
 	            if (current >= onePercent * 85.0) {
-	                healthColor = " 2";
+	                healthColor = " §2";
 	            }
 	            if (current <= onePercent * 85.0) {
-	                healthColor = " a";
+	                healthColor = " §a";
 	            }
 	            if (current <= onePercent * 50.0) {
-	                healthColor = " 6";
+	                healthColor = " §6";
 	            }
 	            if (current <= onePercent * 25.0) {
-	                healthColor = " c";
+	                healthColor = " §c";
 	            }
 	            if (current <= onePercent * 5.0) {
-	                healthColor = " 4";
+	                healthColor = " §4";
 	            }
 	            s = String.valueOf(healthColor) + String.valueOf(chest.getMaxDamage() - chest.getItemDamage());
 	            GL11.glPushMatrix();
@@ -538,17 +538,17 @@ public class NameTags extends BaseModule
                          break;
                      }
                  }
-                 name = ep.getName().replace(friend.getName(), " 3" + friend.getAlias() + " " + fix);
+                 name = ep.getName().replace(friend.getName(), " §3" + friend.getAlias() + " " + fix);
              }
 
              if (percent > 6.0f) {
-                 this.healthColor = " 2";
+                 this.healthColor = " §2";
              }
              if (percent < 5.0f) {
-                 this.healthColor = " 6";
+                 this.healthColor = " §6";
              }
              if (percent < 3.0f) {
-                 this.healthColor = " c";
+                 this.healthColor = " §c";
              }
 
 	        // Gui.drawRect(0 - mc.fontRendererObj.getStringWidth(String.valueOf(name) + " " + percent) / 2 - 2, -2, 0 + mc.fontRendererObj.getStringWidth(String.valueOf(name) + " " + percent) / 2 + 2, 10, -1441722095);

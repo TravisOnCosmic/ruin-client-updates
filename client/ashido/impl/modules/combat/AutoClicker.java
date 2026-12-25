@@ -68,7 +68,7 @@ public class AutoClicker extends BaseModule {
                 && ((EntityLivingBase) hit.entityHit).isEntityAlive() ? (EntityLivingBase) hit.entityHit : null;
         if (entity != null) {
             // Preserve the original critical packet, also used by KillAura Dura.
-            if (mc.thePlayer.onGround && entity.hurtTime < 3 && !mc.thePlayer.isInWater()) {
+            if (mc.thePlayer.onGround && entity.hurtTime < 6 && !mc.thePlayer.isInWater()) {
               mc.thePlayer.sendQueue.addToSendQueue(new C03PacketPlayer.C04PacketPlayerPosition(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ, false));
             }
             if (dura.getValue()) {

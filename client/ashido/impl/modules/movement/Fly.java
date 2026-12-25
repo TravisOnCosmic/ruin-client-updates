@@ -48,8 +48,9 @@ extends BaseModule {
     @EventImpl
     public void onMove(MoveEvent e) {
         int cfr_ignored_0 = mc.thePlayer.ticksExisted % 25;
+    	//MovementUtil.setSpeed(1.4);
         if (mc.thePlayer.capabilities.isFlying) {
-        	MovementUtil.setSpeed(1.4);
+        	//MovementUtil.setSpeed(1.4);
         }
         
         

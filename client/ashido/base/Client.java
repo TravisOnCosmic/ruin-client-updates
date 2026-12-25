@@ -1,12 +1,12 @@
 package client.ashido.base;
 
 import client.ashido.base.render.GlintSettings;
+import client.ashido.base.presence.PresenceService;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
-import org.lwjgl.opengl.Display;
 import org.lwjgl.input.Mouse;
 
 import client.ashido.base.altening.auth.service.ServiceSwitcher;
@@ -24,6 +24,7 @@ import client.ashido.base.utilities.Timer;
 import client.ashido.base.utilities.RuinFonts;
 import client.ashido.base.value.ValueManager;
 import client.ashido.impl.events.GameTickEvent;
+import client.ashido.impl.events.JoinGameEvent;
 import client.ashido.impl.events.KeyboardEvent;
 import client.ashido.impl.events.MouseEvent;
 import client.ashido.impl.events.PacketEvent;
@@ -53,6 +54,7 @@ public class Client {
         GlintSettings.load(new File(Minecraft.getMinecraft().mcDataDir, NAME));
         RuinFonts.load();
 		ModuleManager.init();
+		PresenceService.enable();
 		ValueManager.init();
 		Targets.init();
 		CommandManager.init();
@@ -85,6 +87,7 @@ public class Client {
 		private List<Long> pingList = new ArrayList<>();
 		private Timer clientTimer = new Timer();
 		private Timer fpsTimer = new Timer();
+		private long lastPresenceCheck;
 
 		private ClientEventThread() {
 			clientTimer.reset();
@@ -96,11 +99,20 @@ public class Client {
 		
 		@EventImpl(0)
 		public void onGameTick(GameTickEvent e) {
+			long now = System.currentTimeMillis();
+			if (now - lastPresenceCheck >= 1000L) {
+				lastPresenceCheck = now;
+				PresenceService.tick(Minecraft.getMinecraft());
+			}
 			if (clientTimer.delay(120000)) {
 				clientTimer.reset();
-				ModuleManager.save();
-				Display.setTitle("Cosmic Client 2.7.10.bc85b");
+				ModuleManager.saveAsync();
 			}
+		}
+
+		@EventImpl(0)
+		public void onServerJoin(JoinGameEvent e) {
+			PresenceService.onServerJoin(Minecraft.getMinecraft());
 		}
 		
 		@EventImpl(0)

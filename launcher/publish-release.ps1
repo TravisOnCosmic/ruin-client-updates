@@ -14,6 +14,8 @@ if (-not (Test-Path -LiteralPath $client)) {
 }
 if (-not (Test-Path -LiteralPath $git)) { $git = 'git.exe' }
 
+& (Join-Path $PSScriptRoot 'stamp-presence.ps1') -JarPath $client
+
 $hash = (Get-FileHash -LiteralPath $client -Algorithm SHA256).Hash.ToLowerInvariant()
 $manifest = Join-Path $repo 'release.properties'
 if (Test-Path -LiteralPath $manifest) {

@@ -10,6 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -44,6 +47,13 @@ public final class ModuleManager
 	private static List<BaseModule> moduleList = new ArrayList<BaseModule>(128); 
 	private static Minecraft mc = Minecraft.getMinecraft();
 	public static final File settings = new File(Client.NAME + "/Modules.json");
+	private static final Object saveLock = new Object();
+	private static final AtomicLong saveVersion = new AtomicLong();
+	private static final ExecutorService saveWorker = Executors.newSingleThreadExecutor(r -> {
+		Thread thread = new Thread(r, "Ruin settings writer");
+		thread.setDaemon(true);
+		return thread;
+	});
 	
 	public static void init()
 	{
@@ -138,13 +148,23 @@ public final class ModuleManager
 	
 	public static void save() 
 	{
+		long version = saveVersion.incrementAndGet();
+		writeSnapshot(snapshot(), version);
+	}
+
+	/** Snapshot module state on the client thread, then write it off-thread. */
+	public static void saveAsync()
+	{
+		long version = saveVersion.incrementAndGet();
+		String json = snapshot();
+		saveWorker.execute(() -> writeSnapshot(json, version));
+	}
+
+	private static String snapshot()
+	{
 		Gson gson = new GsonBuilder().setPrettyPrinting().create();
 		JsonObject masterNest = new JsonObject();
 		JsonObject moduleNest = new JsonObject();
-		File temporary = new File(settings.getParentFile(), settings.getName() + ".tmp");
-
-		try (FileWriter fw = new FileWriter(temporary)) 
-		{
 			getModules().stream()
 			.filter(mod -> !mod.getName().equalsIgnoreCase("GUI"))
 			.forEach(mod -> {
@@ -169,13 +189,20 @@ public final class ModuleManager
 				moduleNest.add(mod.getName(), tempObj);
 			});
 			masterNest.add("Modules", moduleNest);
-			gson.toJson(masterNest, fw);
-			fw.flush();
-		} catch (IOException e) {
-			e.printStackTrace();
-			return;
-		}
+			return gson.toJson(masterNest);
+	}
 
+	private static void writeSnapshot(String json, long version) {
+		synchronized (saveLock) {
+			if (version != saveVersion.get()) return;
+			File temporary = new File(settings.getParentFile(), settings.getName() + ".tmp");
+			try (FileWriter fw = new FileWriter(temporary)) {
+				fw.write(json);
+				fw.flush();
+			} catch (IOException e) {
+				e.printStackTrace();
+				return;
+			}
 		try {
 			try {
 				Files.move(temporary.toPath(), settings.toPath(), StandardCopyOption.REPLACE_EXISTING,
@@ -185,6 +212,7 @@ public final class ModuleManager
 			}
 		} catch (IOException e) {
 			e.printStackTrace();
+		}
 		}
 	}
 	
