@@ -98,13 +98,13 @@ public final class CosmicArmorSetTint {
         if (item == null || !(item.getItem() instanceof ItemArmor)
                 || ((ItemArmor) item.getItem()).getArmorMaterial() != ItemArmor.ArmorMaterial.DIAMOND)
             return color;
-        int alpha = Math.round(((color >>> 24) & 255) * 0.70F);
+        int alpha = Math.round(((color >>> 24) & 255) * 0.65F);
         int red = (color >> 16) & 255;
         int green = (color >> 8) & 255;
         int blue = color & 255;
-        red += (255 - red) / 4;
-        green += (255 - green) / 4;
-        blue += (255 - blue) / 4;
+        red += Math.round((255 - red) * 0.30F);
+        green += Math.round((255 - green) * 0.30F);
+        blue += Math.round((255 - blue) * 0.30F);
         return alpha << 24 | red << 16 | green << 8 | blue;
     }
     public static Integer colorForPlayer(EntityPlayer player){
