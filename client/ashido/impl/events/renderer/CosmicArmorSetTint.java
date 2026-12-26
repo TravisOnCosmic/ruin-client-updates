@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -91,6 +92,20 @@ public final class CosmicArmorSetTint {
         return (color & 0xFF000000) | Math.min(255, Math.round(red * scale)) << 16
                 | Math.min(255, Math.round(green * scale)) << 8
                 | Math.min(255, Math.round(blue * scale));
+    }
+    /** Lighten diamond set shading without changing heroic leather or other items. */
+    public static int lighterDiamondShade(ItemStack item, int color) {
+        if (item == null || !(item.getItem() instanceof ItemArmor)
+                || ((ItemArmor) item.getItem()).getArmorMaterial() != ItemArmor.ArmorMaterial.DIAMOND)
+            return color;
+        int alpha = Math.round(((color >>> 24) & 255) * 0.70F);
+        int red = (color >> 16) & 255;
+        int green = (color >> 8) & 255;
+        int blue = color & 255;
+        red += (255 - red) / 4;
+        green += (255 - green) / 4;
+        blue += (255 - blue) / 4;
+        return alpha << 24 | red << 16 | green << 8 | blue;
     }
     public static Integer colorForPlayer(EntityPlayer player){
         for(int slot=3;slot>=0;slot--){

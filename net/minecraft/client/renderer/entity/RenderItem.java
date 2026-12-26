@@ -188,7 +188,8 @@ public class RenderItem implements IResourceManagerReloadListener {
 				if (cosmicEffect != null) {
 					if (cosmicEffect.itemColor != null) renderCosmicColor(model, cosmicEffect.itemColor,
 							770, cosmicEffect.setColor == null);
-					if (cosmicEffect.setColor != null) renderCosmicColor(model, cosmicEffect.setColor, 768, true);
+					if (cosmicEffect.setColor != null) renderCosmicColor(model,
+							CosmicArmorSetTint.lighterDiamondShade(stack, cosmicEffect.setColor), 768, true);
 				}
 
 				if (allowGlint && (GlintSettings.POTIONS.isEnabled() || !(stack.getItem() instanceof ItemPotion))

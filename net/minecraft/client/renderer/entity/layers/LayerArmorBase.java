@@ -157,7 +157,8 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
     {
         Integer tint = CosmicArmorSetTint.colorForItem(stack);
         if (tint == null || Config.isShaders() && Shaders.isShadowPass) return;
-        int vivid = CosmicArmorSetTint.vividColor(tint);
+        int shade = CosmicArmorSetTint.lighterDiamondShade(stack, tint);
+        int vivid = CosmicArmorSetTint.vividColor(shade);
         int depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
         boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         boolean texture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
@@ -178,7 +179,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
             GlStateManager.color(((vivid >> 16) & 255) / 255.0F,
                     ((vivid >> 8) & 255) / 255.0F, (vivid & 255) / 255.0F,
                     (client.ashido.base.render.ui.cosmic.CosmicExtras.intensity("ARMOR TINT INTENSITY", 176)
-                            / 200.0F) * ((tint >>> 24) & 255) / 255.0F);
+                            / 200.0F) * ((shade >>> 24) & 255) / 255.0F);
             model.render(entity, limbSwing, limbAmount, age, yaw, pitch, scale);
         } finally {
             GlStateManager.depthFunc(depthFunc);
