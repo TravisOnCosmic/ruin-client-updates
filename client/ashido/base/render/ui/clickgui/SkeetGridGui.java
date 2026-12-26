@@ -26,6 +26,8 @@ import client.ashido.base.value.BaseValue;
 import client.ashido.base.value.types.ModeValue;
 import client.ashido.base.value.types.OptionValue;
 import client.ashido.base.value.types.SliderValue;
+import client.ashido.impl.waypoint.WayPoint;
+import client.ashido.impl.waypoint.WaypointManager;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 
@@ -41,7 +43,7 @@ public final class SkeetGridGui extends GuiScreen {
     private static final int GEAR = 7, CLOSE = 8, COLOR_TOGGLE = 9, COLOR_BAR = 10, HUD_EDITOR = 11;
     private static final int EXTRA_FIELD = 12, EXTRA_ROW = 13, EXTRA_ACTION = 14;
     private static final String[] SETTINGS = {
-            "Brightness", "AntiEffects", "Animations", "Waypoints", "Block Outlines", "Item Physics"
+            "Brightness", "AntiEffects", "Animations", "Block Outlines", "Item Physics"
     };
     private static final BaseModule.Type[] ORDER = {
             BaseModule.Type.COMBAT, BaseModule.Type.GHOST, BaseModule.Type.MOVEMENT,
@@ -71,7 +73,7 @@ public final class SkeetGridGui extends GuiScreen {
     private BaseModule popup;
     private int popupX, popupY, popupW, popupH, popupScroll, popupMaxScroll;
     private int extraPage, extraSelected = -1, extraScroll, focusedField;
-    private String friendName = "", friendAlias = "", configName = "";
+    private String friendName = "", friendAlias = "", configName = "", waypointName = "";
     private String extraStatus = "";
 
     public SkeetGridGui() {
@@ -112,7 +114,7 @@ public final class SkeetGridGui extends GuiScreen {
         return area >= 485 ? 3 : area >= 325 ? 2 : 1;
     }
     private int colWidth() { return (right() - left() - (columns() - 1) * GAP) / columns(); }
-    private int tabStep() { return Math.max(39, Math.min(55, (h - 102) / Math.max(1, tabs.size() + 3))); }
+    private int tabStep() { return Math.max(39, Math.min(55, (h - 102) / Math.max(1, tabs.size() + 4))); }
     private int tabY(int index) { return y + 35 + index * tabStep(); }
 
     private boolean isSettings(BaseModule mod) {
@@ -259,6 +261,10 @@ public final class SkeetGridGui extends GuiScreen {
             line(cx + 5, cy - 12, cx + 9, cy - 7, 2f);
             line(cx - 5, cy - 2, cx + 5, cy - 2, 2f);
             line(cx - 5, cy + 4, cx + 5, cy + 4, 2f);
+        } else if (index == tabs.size() + 3) {
+            circle(cx, cy - 5, 7f);
+            line(cx, cy + 2, cx, cy + 12, 2f);
+            circle(cx, cy - 5, 2f);
         } else if (type == BaseModule.Type.COMBAT) {
             // Curved saber silhouette from the reference sidebar.
             GL11.glBegin(GL11.GL_POLYGON);
@@ -309,11 +315,12 @@ public final class SkeetGridGui extends GuiScreen {
         GL11.glPopMatrix();
     }
     private void sidebar(int mx, int my) {
-        for (int i = 0; i <= tabs.size() + 2; i++) {
+        for (int i = 0; i <= tabs.size() + 3; i++) {
             int sy = tabY(i), sy2 = sy + tabStep() - 2;
             boolean active = i == tabs.size() ? settings
                     : i == tabs.size() + 1 ? extraPage == 1
                     : i == tabs.size() + 2 ? extraPage == 2
+                    : i == tabs.size() + 3 ? extraPage == 3
                     : extraPage == 0 && !settings && tabs.get(i) == tab;
             boolean hover = mx >= x + 5 && mx < x + SIDE && my >= sy && my < sy2;
             if (active) {
@@ -337,7 +344,7 @@ public final class SkeetGridGui extends GuiScreen {
             icon(i, x + 36, sy + tabStep() / 2 - 1,
                     active ? 0xFFBBBBBB : hover ? 0xFFAAAAAA : 0xFF747474);
             if (hover && i > tabs.size())
-                text(i == tabs.size() + 1 ? "Friends" : "Configs",
+                text(i == tabs.size() + 1 ? "Friends" : i == tabs.size() + 2 ? "Configs" : "Waypoints",
                         x + SIDE + 8, sy + tabStep() / 2 - 4, WHITE, .58f);
         }
     }
@@ -387,7 +394,7 @@ public final class SkeetGridGui extends GuiScreen {
                     px + 20 + fieldWidth, top() + 25, fieldWidth);
             extraButton("Add friend", "friend-add", px + 10, top() + 59, 112, mx, my);
             extraButton("Remove selected", "friend-remove", px + 128, top() + 59, 135, mx, my);
-        } else {
+        } else if (extraPage == 2) {
             extraField("Config name", configName, 3, px + 10, top() + 25,
                     Math.min(260, pw - 20));
             int bw = (pw - 20 - 4 * 6) / 5;
@@ -397,16 +404,30 @@ public final class SkeetGridGui extends GuiScreen {
             for (int i = 0; i < labels.length; i++)
                 extraButton(labels[i], actions[i], px + 10 + i * (bw + 6),
                         top() + 59, bw, mx, my);
+        } else {
+            extraField("Waypoint name", waypointName, 4, px + 10, top() + 25,
+                    Math.min(260, pw - 20));
+            int bw = (pw - 20 - 3 * 6) / 4;
+            extraButton("Add here", "waypoint-add", px + 10, top() + 59, bw, mx, my);
+            extraButton("Remove", "waypoint-remove", px + 16 + bw,
+                    top() + 59, bw, mx, my);
+            extraButton("Clear all", "waypoint-clear", px + 22 + bw * 2,
+                    top() + 59, bw, mx, my);
+            BaseModule waypoints = ModuleManager.getMod("Waypoints");
+            extraButton(waypoints != null && waypoints.isEnabled() ? "Visible: ON" : "Visible: OFF",
+                    "waypoint-toggle", px + 28 + bw * 3, top() + 59, bw, mx, my);
         }
-        text(extraPage == 1 ? "Friends" : "Saved configs (.ruinconfig)",
+        text(extraPage == 1 ? "Friends" : extraPage == 2 ? "Saved configs (.ruinconfig)" : "Saved waypoints",
                 px + 11, top() + 96, WHITE, .68f);
         List<String> names = new ArrayList<String>();
         if (extraPage == 1) for (Friend friend : Targets.getFriends()) names.add(friend.getName());
-        else names.addAll(ConfigManager.names());
+        else if (extraPage == 2) names.addAll(ConfigManager.names());
+        else for (WayPoint point : WaypointManager.getWaypoints()) names.add(point.getName());
         int maxScroll = Math.max(0, names.size() - extraVisibleRows());
         extraScroll = Math.max(0, Math.min(extraScroll, maxScroll));
         if (extraSelected >= names.size()) extraSelected = -1;
-        if (names.isEmpty()) text(extraPage == 1 ? "No friends added" : "No configs saved",
+        if (names.isEmpty()) text(extraPage == 1 ? "No friends added"
+                    : extraPage == 2 ? "No configs saved" : "No waypoints saved",
                 px + 12, rowTop + 8, GRAY, .63f);
         for (int row = 0; row < extraVisibleRows() && row + extraScroll < names.size(); row++) {
             int index = row + extraScroll, ry = rowTop + row * 24;
@@ -423,6 +444,11 @@ public final class SkeetGridGui extends GuiScreen {
                 if (!friend.getAlias().equals(friend.getName()))
                     text(fit(friend.getAlias(), pw / 2 - 20, .61f),
                             px + pw / 2, ry + 6, GRAY, .61f);
+            } else if (extraPage == 3) {
+                WayPoint point = WaypointManager.getWaypoints().get(index);
+                String coords = point.getX() + ", " + point.getY() + ", " + point.getZ();
+                text(fit(coords, pw / 2 - 20, .61f),
+                        px + pw / 2, ry + 6, GRAY, .61f);
             }
             hit(EXTRA_ROW, px + 10, ry, right() - 10, ry + 22,
                     null, null, Integer.toString(index), false);
@@ -436,7 +462,8 @@ public final class SkeetGridGui extends GuiScreen {
         frame(px, tray(), right(), y + h - 15);
         text(fit(extraStatus.isEmpty()
                 ? extraPage == 1 ? "Add or select a friend above."
-                    : "Save, load or import a config. Open the folder to share one file."
+                    : extraPage == 2 ? "Save, load or import a config. Open the folder to share one file."
+                    : "Add your current position, or select a waypoint to remove it."
                 : extraStatus, pw - 20, .62f), px + 10, tray() + 15, GRAY, .62f);
     }
 
@@ -449,9 +476,11 @@ public final class SkeetGridGui extends GuiScreen {
                 friendName = friend.getName();
                 friendAlias = friend.getAlias();
             }
-        } else {
+        } else if (extraPage == 2) {
             List<String> names = ConfigManager.names();
             if (index >= 0 && index < names.size()) configName = names.get(index);
+        } else if (index >= 0 && index < WaypointManager.getWaypoints().size()) {
+            waypointName = WaypointManager.getWaypoints().get(index).getName();
         }
     }
 
@@ -502,6 +531,29 @@ public final class SkeetGridGui extends GuiScreen {
             } else if ("config-folder".equals(action)) {
                 if (Desktop.isDesktopSupported()) Desktop.getDesktop().open(ConfigManager.directory());
                 else extraStatus = "Configs: " + ConfigManager.directory().getAbsolutePath();
+            } else if ("waypoint-add".equals(action)) {
+                String name = waypointName.trim();
+                if (name.isEmpty()) { extraStatus = "Enter a waypoint name first."; return; }
+                if (mc.thePlayer == null || mc.theWorld == null) {
+                    extraStatus = "Join a world to add your current position."; return;
+                }
+                WaypointManager.add(name, (int)Math.floor(mc.thePlayer.posX),
+                        (int)Math.floor(mc.thePlayer.posY), (int)Math.floor(mc.thePlayer.posZ));
+                extraSelected = -1;
+                extraStatus = "Saved waypoint " + name + ".";
+            } else if ("waypoint-remove".equals(action)) {
+                if (extraSelected < 0 || extraSelected >= WaypointManager.getWaypoints().size()) return;
+                String name = WaypointManager.getWaypoints().get(extraSelected).getName();
+                WaypointManager.remove(name);
+                extraSelected = -1;
+                extraStatus = "Removed waypoint " + name + ".";
+            } else if ("waypoint-clear".equals(action)) {
+                WaypointManager.clear();
+                extraSelected = -1;
+                extraStatus = "Cleared waypoints.";
+            } else if ("waypoint-toggle".equals(action)) {
+                BaseModule waypoints = ModuleManager.getMod("Waypoints");
+                if (waypoints != null) { waypoints.toggle(); ModuleManager.save(); }
             }
         } catch (Exception error) {
             extraStatus = "Error: " + error.getMessage();
@@ -531,6 +583,7 @@ public final class SkeetGridGui extends GuiScreen {
         modeBox = null;
         shell(mx, my);
         String heading = extraPage == 1 ? "Friends" : extraPage == 2 ? "Configs"
+                : extraPage == 3 ? "Waypoints"
                 : settings ? "Settings" : tab == BaseModule.Type.EXPLOIT ? "Misc"
                 : tab.name().substring(0, 1) + tab.name().substring(1).toLowerCase(Locale.ROOT);
         text(heading, left() + 2, y + 19, WHITE, .72f);
@@ -871,9 +924,10 @@ public final class SkeetGridGui extends GuiScreen {
             dragging = true; dx = mx - x; dy = my - y; openMode = null; return;
         }
         if (popup == null && mx >= x + 5 && mx < x + SIDE + 1) {
-            for (int i = 0; i <= tabs.size() + 2; i++) {
+            for (int i = 0; i <= tabs.size() + 3; i++) {
                 if (my >= tabY(i) && my < tabY(i) + tabStep() - 2) {
-                    extraPage = i == tabs.size() + 1 ? 1 : i == tabs.size() + 2 ? 2 : 0;
+                    extraPage = i == tabs.size() + 1 ? 1 : i == tabs.size() + 2 ? 2
+                            : i == tabs.size() + 3 ? 3 : 0;
                     settings = i == tabs.size();
                     if (i < tabs.size()) tab = tabs.get(i);
                     scroll = bareScroll = modeScroll = 0;
@@ -949,7 +1003,8 @@ public final class SkeetGridGui extends GuiScreen {
         int my = (int)((height - Mouse.getEventY() * height / (float)mc.displayHeight - 1) / SCALE);
         int move = wheel > 0 ? -1 : 1;
         if (extraPage != 0) {
-            int count = extraPage == 1 ? Targets.getFriends().size() : ConfigManager.names().size();
+            int count = extraPage == 1 ? Targets.getFriends().size()
+                    : extraPage == 2 ? ConfigManager.names().size() : WaypointManager.getWaypoints().size();
             extraScroll = Math.max(0, Math.min(extraScroll + move,
                     Math.max(0, count - extraVisibleRows())));
             return;
@@ -981,12 +1036,14 @@ public final class SkeetGridGui extends GuiScreen {
     @Override protected void keyTyped(char ch, int key) throws IOException {
         if (extraPage != 0 && focusedField != 0 && key != Keyboard.KEY_ESCAPE) {
             if (key == Keyboard.KEY_RETURN || key == Keyboard.KEY_NUMPADENTER) {
-                performExtra(extraPage == 1 ? "friend-add" : "config-save");
+                performExtra(extraPage == 1 ? "friend-add"
+                        : extraPage == 2 ? "config-save" : "waypoint-add");
                 focusedField = 0;
                 return;
             }
             String current = focusedField == 1 ? friendName
-                    : focusedField == 2 ? friendAlias : configName;
+                    : focusedField == 2 ? friendAlias
+                    : focusedField == 3 ? configName : waypointName;
             int limit = focusedField == 1 ? 16 : 32;
             if (key == Keyboard.KEY_BACK && !current.isEmpty())
                 current = current.substring(0, current.length() - 1);
@@ -996,7 +1053,8 @@ public final class SkeetGridGui extends GuiScreen {
                 current += ch;
             if (focusedField == 1) friendName = current;
             else if (focusedField == 2) friendAlias = current;
-            else configName = current;
+            else if (focusedField == 3) configName = current;
+            else waypointName = current;
             return;
         }
         if (popup != null && key == Keyboard.KEY_ESCAPE) {

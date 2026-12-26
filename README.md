@@ -24,6 +24,14 @@ falls back to the Minecraft installation's assets otherwise. Run
 local Minecraft 1.8 asset installation. The asset files are not committed to
 this source and update repository.
 
+The separate macOS download is `RuinMacLauncher-standalone.zip` on the GitHub
+release. Extract it and open `Ruin Mac Launcher.app` inside its folder. It
+includes an Intel macOS Java 17 runtime, Minecraft 1.8 assets, and the macOS
+native libraries. Apple Silicon Macs may need Rosetta. The macOS launcher uses
+the same verified client update manifest as the Windows launcher. Its source
+is `launcher/CosmicRuinMacLauncher.java`; `launcher/fetch-mac-deps.ps1` and
+`launcher/build-mac.ps1` reproduce the standalone ZIP from the source workspace.
+
 The Skeet click GUI has Friends and Configs pages inside its sidebar panel. Configs
 save to `Ruin/Configs/<name>.ruinconfig` in the selected Minecraft folder. One
 file contains module settings, HUD positions and labels, visual colors, GUI

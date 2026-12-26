@@ -25,7 +25,7 @@ public class MoveDisabler extends BaseModule {
 		setType(Type.EXPLOIT);
 		setName("DisMove");
 	}
-
+	
 	@Override
 	public void onEnable() {
 		super.onEnable();
@@ -60,7 +60,6 @@ public class MoveDisabler extends BaseModule {
 			
 			} else if (mc.thePlayer.onGround && !mc.thePlayer.isMoving()) {	
 				mc.thePlayer.setPosition(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ);
-		
 			} else if (mc.thePlayer.isRiding()) {	
 				mc.thePlayer.sendQueue.addToSendQueue(new C0CPacketInput(500.0F, 1000.00F, true, false));
 		}
@@ -73,7 +72,6 @@ public class MoveDisabler extends BaseModule {
 	        		}
 	        	}
 	        
-
 	
 
 	@Override
@@ -81,7 +79,7 @@ public class MoveDisabler extends BaseModule {
 		mc.timer.timerSpeed = 1.0f;
 		super.onDisable();
 	}
-
+	
 	@EventImpl
 	public void onGameTick(GameTickEvent e) {
 

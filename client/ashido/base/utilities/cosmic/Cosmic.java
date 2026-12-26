@@ -871,6 +871,7 @@ public class Cosmic {
 	}
 
 	public static void handleEventPacket(String content) {
+		client.ashido.base.render.ui.cosmic.CosmicExtras.receiveEvent(content);
 	}
 
 	public static void handleFactionInfoResponsePacket(String content) {
@@ -976,6 +977,7 @@ public class Cosmic {
 	}
 
 	public static void handlePollSendPacket(String content) {
+		client.ashido.base.render.ui.cosmic.CosmicPollScreen.receive(content);
 	}
 
 	public static void handleSetWaypointPacket(String content) {

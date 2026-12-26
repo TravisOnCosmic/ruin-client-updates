@@ -53,6 +53,9 @@ public class MicrosoftLogin {
 
 	// windows
 	protected static String[] getOpenUrlArguments(URL p_137662_) {
+		if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")) {
+			return new String[] { "open", p_137662_.toString() };
+		}
 		return new String[] { "rundll32", "url.dll,FileProtocolHandler", p_137662_.toString() };
 	}
 

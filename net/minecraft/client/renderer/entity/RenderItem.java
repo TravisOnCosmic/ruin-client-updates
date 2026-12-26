@@ -226,7 +226,9 @@ public class RenderItem implements IResourceManagerReloadListener {
 				GlStateManager.disableTexture2D();
 				OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
 						GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-				int opacity = ((color >>> 24) & 255) * 216 / 255;
+				int opacity = ((color >>> 24) & 255)
+						* client.ashido.base.render.ui.cosmic.CosmicExtras.intensity("ITEM TINT INTENSITY", 170)
+						/ 200;
 				renderModel(model, (CosmicArmorSetTint.vividColor(color) & 0x00FFFFFF)
 						| (opacity << 24));
 				GlStateManager.enableTexture2D();

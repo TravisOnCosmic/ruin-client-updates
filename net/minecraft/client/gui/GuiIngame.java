@@ -161,10 +161,16 @@ public class GuiIngame extends Gui {
 		this.mc.getTextureManager().bindTexture(icons);
 		GlStateManager.enableBlend();
 
-		if (this.showCrosshair() && this.mc.gameSettings.thirdPersonView < 1) {
-			GlStateManager.tryBlendFuncSeparate(775, 769, 1, 0);
-			GlStateManager.enableAlpha();
-			this.drawTexturedModalRect(i / 2 - 7, j / 2 - 7, 0, 0, 16, 16);
+		if (client.ashido.base.render.ui.cosmic.CosmicExtras.enabled("CROSSHAIR")
+				&& this.showCrosshair() && this.mc.gameSettings.thirdPersonView < 1) {
+			if (client.ashido.base.render.ui.cosmic.CosmicExtras.customCrosshair()) {
+				GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+				client.ashido.base.render.ui.cosmic.CosmicExtras.drawCrosshair(i / 2, j / 2);
+			} else {
+				GlStateManager.tryBlendFuncSeparate(775, 769, 1, 0);
+				GlStateManager.enableAlpha();
+				this.drawTexturedModalRect(i / 2 - 7, j / 2 - 7, 0, 0, 16, 16);
+			}
 		}
 
 		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
@@ -312,7 +318,7 @@ public class GuiIngame extends Gui {
 		ScoreObjective scoreobjective1 = scoreobjective != null ? scoreobjective
 				: scoreboard.getObjectiveInDisplaySlot(1);
 
-		if (scoreobjective1 != null) {
+		if (scoreobjective1 != null && client.ashido.base.render.ui.cosmic.CosmicExtras.enabled("SCOREBOARD")) {
 			this.renderScoreboard(scoreobjective1, scaledresolution);
 		}
 
@@ -320,7 +326,11 @@ public class GuiIngame extends Gui {
 		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 		GlStateManager.disableAlpha();
 		GlStateManager.pushMatrix();
-		GlStateManager.translate(0.0F, (float) (j - 48), 0.0F);
+		GlStateManager.translate(
+				client.ashido.base.render.ui.cosmic.CosmicExtras.enabled("CHAT POSITION")
+						? client.ashido.base.render.ui.cosmic.CosmicExtras.intensity("CHAT X", 0) : 0,
+				(float) (j - 48 - (client.ashido.base.render.ui.cosmic.CosmicExtras.enabled("CHAT POSITION")
+						? client.ashido.base.render.ui.cosmic.CosmicExtras.intensity("CHAT Y", 0) : 0)), 0.0F);
 		this.mc.mcProfiler.startSection("chat");
 		this.persistantChatGUI.drawChat(this.updateCounter);
 		this.mc.mcProfiler.endSection();

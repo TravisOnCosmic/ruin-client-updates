@@ -1,6 +1,7 @@
 package client.ashido.base;
 
 import client.ashido.base.render.GlintSettings;
+import client.ashido.base.render.ui.cosmic.CosmicExtras;
 import client.ashido.base.presence.PresenceService;
 import java.io.File;
 import java.util.ArrayList;
@@ -54,6 +55,7 @@ public class Client {
         GlintSettings.load(new File(Minecraft.getMinecraft().mcDataDir, NAME));
         RuinFonts.load();
 		ModuleManager.init();
+		CosmicExtras.initialize();
 		PresenceService.enable();
 		ValueManager.init();
 		Targets.init();

@@ -8,7 +8,7 @@ import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.realms.RealmsBridge;
 import client.ashido.base.module.ModuleManager;
-import client.ashido.base.render.ui.clickgui.SkeetGridGui;
+import client.ashido.base.render.ui.cosmic.CosmicSettingsScreen;
 import net.minecraft.client.Minecraft;
 
 public class GuiIngameMenu extends GuiScreen
@@ -51,7 +51,7 @@ public class GuiIngameMenu extends GuiScreen
         }
         int i = -16;
         int j = 98;
-        this.buttonList.add(new GuiButton(1, this.width / 2 - 100, this.height / 4 + 120 + i, I18n.format("menu.returnToMenu", new Object[0])));
+        this.buttonList.add(new GuiButton(1, this.width / 2 - 100, this.height / 4 + 144 + i, I18n.format("menu.returnToMenu", new Object[0])));
 
         if (!this.mc.isIntegratedServerRunning())
         {
@@ -64,6 +64,8 @@ public class GuiIngameMenu extends GuiScreen
         this.buttonList.add(guibutton = new GuiButton(7, this.width / 2 + 2, this.height / 4 + 96 + i, 98, 20, I18n.format("menu.shareToLan", new Object[0])));
         this.buttonList.add(new GuiButton(5, this.width / 2 - 100, this.height / 4 + 48 + i, 98, 20, I18n.format("gui.achievements", new Object[0])));
         this.buttonList.add(new GuiButton(6, this.width / 2 + 2, this.height / 4 + 48 + i, 98, 20, I18n.format("gui.stats", new Object[0])));
+        this.buttonList.add(new GuiButton(8, this.width / 2 - 100, this.height / 4 + 120 + i,
+                "Cosmic Client Settings"));
         guibutton.enabled = this.mc.isSingleplayer() && !this.mc.getIntegratedServer().getPublic();
     }
 
@@ -121,7 +123,7 @@ public class GuiIngameMenu extends GuiScreen
                 this.mc.displayGuiScreen(new GuiShareToLan(this));
                 break;
             case 8:
-                this.mc.displayGuiScreen(new SkeetGridGui());
+                this.mc.displayGuiScreen(new CosmicSettingsScreen(this));
                 break;
         }
     }

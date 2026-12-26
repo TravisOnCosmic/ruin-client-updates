@@ -177,7 +177,8 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
                     GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GlStateManager.color(((vivid >> 16) & 255) / 255.0F,
                     ((vivid >> 8) & 255) / 255.0F, (vivid & 255) / 255.0F,
-                    0.88F * ((tint >>> 24) & 255) / 255.0F);
+                    (client.ashido.base.render.ui.cosmic.CosmicExtras.intensity("ARMOR TINT INTENSITY", 176)
+                            / 200.0F) * ((tint >>> 24) & 255) / 255.0F);
             model.render(entity, limbSwing, limbAmount, age, yaw, pitch, scale);
         } finally {
             GlStateManager.depthFunc(depthFunc);

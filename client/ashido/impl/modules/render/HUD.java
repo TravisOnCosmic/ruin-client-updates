@@ -58,6 +58,7 @@ public class HUD extends BaseModule
     public static OptionValue tophat = new OptionValue("Top Hat", false);
     public static OptionValue aList = new OptionValue("Array List", true);
     public static OptionValue compass = new OptionValue("Compass", true);
+    public static OptionValue informationHud = new OptionValue("Information HUD", true);
     public static OptionValue bpsCounter = new OptionValue("BPS Counter", true);
     public static OptionValue keystrokes = new OptionValue("Keystrokes", false);
     public static OptionValue crosshairHealth = new OptionValue("Crosshair Health", false);
@@ -126,6 +127,7 @@ public class HUD extends BaseModule
 		addValue(aList);
         addValue(style);
         addValue(compass);
+        addValue(informationHud);
         addValue(bpsCounter);
         addValue(keystrokes);
         addValue(crosshairHealth);
@@ -238,7 +240,8 @@ public class HUD extends BaseModule
             label += "  " + Potion.getDurationString(effect);
             final int y = screenHeight - 42 - row++ * Math.max(12, font.FONT_HEIGHT + 2);
             font.drawStringWithShadow(label, screenWidth - font.getStringWidth(label) - 5f,
-                    y, 0xFFC3EFF9);
+                    y, client.ashido.base.render.ui.cosmic.CosmicExtras.enabled("POTION COLORS")
+                            ? (0xFF000000 | potion.getLiquidColor()) : 0xFFC3EFF9);
         }
     }
     /** Minecraft yaw: south=0, west=90, north=180, east=-90.
@@ -412,6 +415,7 @@ public class HUD extends BaseModule
         final boolean classic = "Classic".equals(style.getMode());
         final boolean exhibition = "Exhibition".equals(style.getMode());
         final int accent = exhibition ? 0xFF25B8E2 : VisualColors.color("HUD");
+        if (informationHud.getValue()) {
         final float headerScale = HudLayout.scale(HudLayout.BRAND);
         final HudLayout.Box headerBox = HudLayout.box(HudLayout.BRAND, 4f, 4f,
                 150f * headerScale, 44f * headerScale, var3, var4);
@@ -455,6 +459,7 @@ public class HUD extends BaseModule
         }
 
         GL11.glPopMatrix();
+        }
         if (bpsCounter.getValue()) {
             final float bpsScale = HudLayout.scale(HudLayout.BPS);
             final HudLayout.Box bpsBox = HudLayout.box(HudLayout.BPS, 4f, 48f,
@@ -468,7 +473,7 @@ public class HUD extends BaseModule
         else resetBps();
 
         // Degree-accurate, centered Fortnite-style compass ribbon.
-        if (compass.getValue() && !"Reborn".equals(style.getMode())) drawCompassStrip(var3, accent);
+        if (compass.getValue()) drawCompassStrip(var3, accent);
 
         if (souls.getValue() && mc.currentScreen == null && !Keyboard.isKeyDown(15)) {
             final String soulText = "Souls  " + this.getSoulColor() + this.getSouls();
@@ -548,8 +553,10 @@ public class HUD extends BaseModule
         GL11.glTranslatef(potionBox.x - potionX * potionScale,
                 potionBox.y - potionY * potionScale, 0f);
         GL11.glScalef(potionScale, potionScale, 1f);
-        if ("Reborn".equals(style.getMode())) drawRebornPotions(var3, var4);
-        else this.drawPotionEffects(var3, var4);
+        if (client.ashido.base.render.ui.cosmic.CosmicExtras.enabled("POTION HUD")) {
+            if ("Reborn".equals(style.getMode())) drawRebornPotions(var3, var4);
+            else this.drawPotionEffects(var3, var4);
+        }
         GL11.glPopMatrix();
         if (keystrokes.getValue()) drawKeystrokes(var3, var4, accent);
         } finally {
@@ -809,7 +816,9 @@ public class HUD extends BaseModule
             final float y = screenHeight - 20f - offset * 21f;
             drawHudPanel(x, y, rowW, 18f, VisualColors.color("HUD"));
             RuinFonts.ui().drawStringWithShadow(display, x + 9f, y + 5f,
-                    color == Integer.MIN_VALUE ? 0xFFF4EFFF : color);
+                    client.ashido.base.render.ui.cosmic.CosmicExtras.enabled("POTION COLORS")
+                            ? (0xFF000000 | potion.getLiquidColor())
+                            : (color == Integer.MIN_VALUE ? 0xFFF4EFFF : color));
             ++offset;
         }
     }
