@@ -32,6 +32,12 @@ and platform native files. It requires Java 17; the client JAR in this package
 must be replaced manually for future updates. `launcher/build-version.ps1`
 rebuilds the ZIP from the local 1.8.9 version metadata and client JAR.
 
+For Apple Silicon Macs, `Ruin-1.8.9-mac-versions.zip` includes a verified Intel
+Java 17 runtime alongside the same version folder. After extracting it into
+`versions`, select its bundled `bin/java` in the Installation's Java Executable
+setting. This pairs the legacy Intel Minecraft 1.8.9 native libraries with an
+Intel JVM under Rosetta. `launcher/build-mac-version.ps1` builds this variant.
+
 The Skeet click GUI has Friends and Configs pages inside its sidebar panel. Configs
 save to `Ruin/Configs/<name>.ruinconfig` in the selected Minecraft folder. One
 file contains module settings, HUD positions and labels, visual colors, GUI
