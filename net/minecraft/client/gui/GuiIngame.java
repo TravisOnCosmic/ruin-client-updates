@@ -182,10 +182,14 @@ public class GuiIngame extends Gui {
 			this.renderPlayerStats(scaledresolution);
 			if (HUD.crosshairHealthActive() && this.mc.currentScreen == null
 					&& this.mc.gameSettings.thirdPersonView < 1 && this.showCrosshair()) {
-				float health = this.mc.thePlayer.getHealth();
-				String healthText = health == (int) health ? Integer.toString((int) health) : Float.toString(health);
+				int health = Math.max(0, Math.min(52, Math.round(this.mc.thePlayer.getHealth())));
+				String healthText = Integer.toString(health);
+				float healthRatio = health / 52.0F;
+				int red = Math.round(255.0F * Math.min(1.0F, (1.0F - healthRatio) * 2.0F));
+				int green = Math.round(255.0F * Math.min(1.0F, healthRatio * 2.0F));
+				int healthColor = 0xFF000000 | red << 16 | green << 8;
 				int textX = i / 2 - this.getFontRenderer().getStringWidth(healthText) / 2;
-				this.getFontRenderer().drawStringWithShadow(healthText, textX, j / 2 + 11, 0xFFFF5555);
+				this.getFontRenderer().drawStringWithShadow(healthText, textX, j / 2 + 11, healthColor);
 			}
 		}
 
